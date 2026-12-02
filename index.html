@@ -1,0 +1,538 @@
+<title>禾馬選書總表</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&display=swap">
+<style>
+/* Layout: 書目工具 — 左側篩選欄 + 右側書單,手機時篩選收合在上方 */
+:root {
+  --bg: #f3f4f8;
+  --surface: #ffffff;
+  --ink: #1b2030;
+  --muted: #5b6276;
+  --line: #dfe2eb;
+  --accent: #9e2a52;
+  --accent-soft: #f6e4ea;
+  --pubu: #17677f;
+  --pubu-soft: #e1f0f4;
+  --rm: #5c4596;
+  --rm-soft: #ece7f7;
+  --gold: #a26a00;
+  --gold-soft: #fbf0d9;
+  /* 板友推薦標籤色,依加入順序輪流 */
+  --r0f: #8a5a00; --r0b: #fbf0d9; --r1f: #2f7a3a; --r1b: #e2f2e3; --r2f: #2457a8; --r2b: #e3ecfa; --r3f: #b0481a; --r3b: #fbe7dc; --r4f: #0f6f6a; --r4b: #dcf1ef; --r5f: #7a4b2a; --r5b: #f1e6dc; --r6f: #62620e; --r6b: #efefd2; --r7f: #a0307f; --r7b: #f7e3f1;
+  --font-display: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  --font-body: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11131a; --surface: #1a1d27; --ink: #e7e9f1; --muted: #9ba2b6; --line: #2b303e;
+    --accent: #e7769a; --accent-soft: #3a1f2a; --pubu: #62b8d2; --pubu-soft: #15303a;
+    --rm: #ad97e3; --rm-soft: #2a2340; --gold: #e2b450; --gold-soft: #372b12; color-scheme: dark;
+    --r0f: #e2b450; --r0b: #372b12; --r1f: #7fcf8a; --r1b: #183020; --r2f: #8fb4f0; --r2b: #17263f; --r3f: #f09a6e; --r3b: #3a2016; --r4f: #6fd0c8; --r4b: #122f2d; --r5f: #d2a37f; --r5b: #33251a; --r6f: #cfcd6a; --r6b: #2e2e12; --r7f: #e88cd0; --r7b: #38182f;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11131a; --surface: #1a1d27; --ink: #e7e9f1; --muted: #9ba2b6; --line: #2b303e;
+  --accent: #e7769a; --accent-soft: #3a1f2a; --pubu: #62b8d2; --pubu-soft: #15303a;
+  --rm: #ad97e3; --rm-soft: #2a2340; --gold: #e2b450; --gold-soft: #372b12; color-scheme: dark;
+    --r0f: #e2b450; --r0b: #372b12; --r1f: #7fcf8a; --r1b: #183020; --r2f: #8fb4f0; --r2b: #17263f; --r3f: #f09a6e; --r3b: #3a2016; --r4f: #6fd0c8; --r4b: #122f2d; --r5f: #d2a37f; --r5b: #33251a; --r6f: #cfcd6a; --r6b: #2e2e12; --r7f: #e88cd0; --r7b: #38182f;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 24px 48px;
+}
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 20px; }
+
+/* 標頭 */
+header { display: grid; gap: 6px; }
+h1 { font-family: var(--font-display); font-weight: 900; font-size: clamp(1.7rem, 4vw, 2.4rem); line-height: 1.2; margin: 0; letter-spacing: .02em; text-wrap: balance; }
+.sub { color: var(--muted); margin: 0; font-size: .92rem; }
+.sub b { color: var(--ink); font-weight: 500; }
+.stats { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.stat { display: flex; align-items: baseline; gap: 6px; }
+.stat strong { font-family: var(--font-display); font-size: 1.35rem; font-weight: 600; }
+.stat span { color: var(--muted); font-size: .85rem; }
+
+/* 主體 */
+.main { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .main { grid-template-columns: minmax(0, 1fr); } }
+
+/* 篩選欄 */
+.filters { padding: 2px 20px 8px 0; border-right: 1px solid var(--line); display: grid; gap: 16px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); max-height: calc(100vh - 24px); overflow: auto; }
+@media (max-width: 860px) { .filters { position: static; max-height: none; border-right: none; border-block: 1px solid var(--line); padding: 12px 0; } }
+.filters summary { display: none; }
+@media (max-width: 860px) {
+  details.fbox > summary { display: flex; justify-content: space-between; cursor: pointer; font-weight: 700; list-style: none; }
+  details.fbox > summary::-webkit-details-marker { display: none; }
+  details.fbox:not([open]) > .fbody { display: none; }
+}
+.fbody { display: grid; gap: 16px; }
+.group { display: grid; gap: 8px; }
+.label { font-size: .75rem; letter-spacing: .08em; color: var(--muted); font-weight: 700; }
+.search { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 4px 11px; font-size: .85rem; cursor: pointer; }
+.chips.dense .chip { padding: 3px 9px; font-size: .82rem; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.chip .n { color: var(--muted); font-size: .75rem; margin-left: 3px; font-variant-numeric: tabular-nums; }
+.chip[aria-pressed="true"] .n { color: inherit; opacity: .7; }
+select.sel { width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.credit { margin: 4px 0 0; font-size: .9rem; color: var(--accent); font-weight: 500; }
+.row2 { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; align-items: center; }
+.check { display: flex; gap: 8px; align-items: center; cursor: pointer; font-size: .92rem; }
+.check input { width: 16px; height: 16px; accent-color: var(--accent); }
+.reset { justify-self: start; background: none; border: none; color: var(--accent); cursor: pointer; padding: 0; text-decoration: underline; font-size: .9rem; }
+
+/* 書單 */
+.results { display: grid; gap: 12px; min-width: 0; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; }
+.count { font-variant-numeric: tabular-nums; }
+.count strong { font-family: var(--font-display); font-size: 1.2rem; }
+.bar-r { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.bar-r select { padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.active { display: flex; flex-wrap: wrap; gap: 6px; }
+.active button { border: none; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 3px 10px; font-size: .82rem; cursor: pointer; }
+
+.list { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.book { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 4px 12px; padding: 12px 16px; border-top: 1px solid var(--line); align-items: start; }
+.book:first-child { border-top: none; }
+.star { background: none; border: none; cursor: pointer; font-size: 1.25rem; line-height: 1.4; color: var(--line); padding: 0; }
+.star[aria-pressed="true"] { color: var(--gold); }
+.b-main { min-width: 0; display: grid; gap: 3px; }
+.b-title { font-weight: 700; font-size: 1rem; overflow-wrap: anywhere; }
+.b-meta { color: var(--muted); font-size: .84rem; display: flex; flex-wrap: wrap; gap: 2px 10px; font-variant-numeric: tabular-nums; }
+.b-meta .au { background: none; border: none; padding: 0; color: var(--ink); cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+.b-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.tag { font-size: .74rem; padding: 1px 8px; border-radius: 4px; background: var(--rm-soft); color: var(--rm); }
+.tag.hot { background: var(--accent-soft); color: var(--accent); }
+.tag.plain { background: var(--bg); color: var(--muted); }
+.tag.pick { background: var(--accent); color: var(--surface); font-weight: 500; }
+.tag.rec { background: var(--rb, var(--gold-soft)); color: var(--rf, var(--gold)); font-weight: 500; }
+.rc0 { --rf: var(--r0f); --rb: var(--r0b); }
+.rc1 { --rf: var(--r1f); --rb: var(--r1b); }
+.rc2 { --rf: var(--r2f); --rb: var(--r2b); }
+.rc3 { --rf: var(--r3f); --rb: var(--r3b); }
+.rc4 { --rf: var(--r4f); --rb: var(--r4b); }
+.rc5 { --rf: var(--r5f); --rb: var(--r5b); }
+.rc6 { --rf: var(--r6f); --rb: var(--r6b); }
+.rc7 { --rf: var(--r7f); --rb: var(--r7b); }
+.sw { display: inline-block; width: .7em; height: .7em; border-radius: 50%; background: var(--rf); margin-right: 5px; vertical-align: -.02em; box-shadow: 0 0 0 1px var(--surface); }
+.b-buy { display: flex; flex-direction: column; gap: 5px; align-items: stretch; min-width: 140px; }
+.buy { display: flex; justify-content: space-between; gap: 10px; text-decoration: none; font-size: .84rem; padding: 4px 10px; border-radius: 6px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.buy.pubu { background: var(--pubu-soft); color: var(--pubu); }
+.buy.rm { background: var(--rm-soft); color: var(--rm); }
+.buy.none { background: var(--bg); color: var(--muted); }
+.buy b { font-weight: 700; }
+a.buy:hover { filter: brightness(.95); text-decoration: underline; }
+@media (max-width: 560px) {
+  .book { grid-template-columns: 30px minmax(0, 1fr); }
+  .b-buy { grid-column: 2; min-width: 0; }
+}
+.more { justify-self: center; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 8px 22px; cursor: pointer; }
+.empty, .loading { padding: 40px 16px; text-align: center; color: var(--muted); }
+.mine { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: .88rem; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.copybox { width: 100%; min-height: 120px; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: var(--bg); font-size: .85rem; }
+footer { color: var(--muted); font-size: .82rem; display: grid; gap: 4px; }
+footer p { margin: 0; max-width: 70ch; }
+.changelog { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 10px; }
+.changelog summary { cursor: pointer; color: var(--ink); font-weight: 500; }
+.changelog ol { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.changelog li { display: grid; grid-template-columns: 4.5em 6.5em minmax(0, 1fr); gap: 8px; font-variant-numeric: tabular-nums; }
+.changelog .ver { color: var(--accent); font-weight: 700; }
+@media (max-width: 480px) { .changelog li { grid-template-columns: 4.5em minmax(0, 1fr); } .changelog .date { display: none; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>禾馬選書總表</h1>
+    <p class="credit">本頁面由批踢踢 Romances 板主 mugicha 整理，僅供板友確認購書清單參考</p>
+    <p class="sub">非官方書單，比對禾馬官網目錄、Pubu 禾馬e書城與讀墨禾馬文化出版社頁。資料擷取於 <b>2026/12/01</b>，讀墨與 Pubu 活動至 <b>12/31</b>；價格與折數以各平台單書頁為準。</p>
+    <p class="sub">板上討論請看 <a href="https://www.ptt.cc/bbs/Romances/M.1796098887.A.286.html" target="_blank" rel="noopener" style="overflow-wrap:anywhere">https://www.ptt.cc/bbs/Romances/M.1796098887.A.286.html</a>，板主推薦有避開知名作者，請依照個人喜好跟需求斟酌參考。</p>
+    <p class="sub">如有意願分享您的書單，請和 mugicha 聯絡（非批踢踢用戶聯繫請找噗浪 <a href="https://www.plurk.com/heterogeneous" target="_blank" rel="noopener">@heterogeneous</a>，或寄信至 <a href="mailto:mugi.ptt@gmail.com">mugi.ptt@gmail.com</a>）。</p>
+    <div class="stats" id="stats">
+      <div class="stat"><strong id="st-all">—</strong><span>本書目</span></div>
+      <div class="stat"><strong id="st-p">—</strong><span>Pubu 有上架</span></div>
+      <div class="stat"><strong id="st-r">—</strong><span>讀墨有上架</span></div>
+      <div class="stat"><strong id="st-mine">0</strong><span>我的選書</span></div>
+    </div>
+  </header>
+
+  <div class="main">
+    <aside class="filters">
+      <details class="fbox" id="fbox" open>
+        <summary><span>篩選條件</span><span id="fsum"></span></summary>
+        <div class="fbody">
+          <div class="group">
+            <label class="label" for="q">搜尋</label>
+            <input class="search" id="q" type="search" placeholder="書名、作者或書號" autocomplete="off">
+          </div>
+          <div class="group">
+            <span class="label">上架平台</span>
+            <div class="chips" id="f-plat"></div>
+          </div>
+          <div class="group">
+            <span class="label">Pubu 折數</span>
+            <div class="chips" id="f-disc"></div>
+          </div>
+          <div class="group" id="g-list" hidden>
+            <span class="label">不能只有我看到</span>
+            <div class="chips" id="f-list"></div>
+          </div>
+          <div class="group" id="g-rec" hidden>
+            <span class="label">讀者推薦</span>
+            <div class="chips" id="f-rec"></div>
+          </div>
+          <div class="group">
+            <span class="label">讀墨活動書單</span>
+            <div class="chips" id="f-tag"></div>
+          </div>
+          <div class="group">
+            <span class="label">書系（可複選）</span>
+            <div class="chips dense" id="f-series"></div>
+          </div>
+          <div class="group">
+            <span class="label">套書</span>
+            <div class="chips" id="f-set"></div>
+          </div>
+          <div class="group">
+            <span class="label">出版年</span>
+            <div class="row2">
+              <select class="sel" id="f-y1" aria-label="出版年起"></select><span>—</span>
+              <select class="sel" id="f-y2" aria-label="出版年迄"></select>
+            </div>
+          </div>
+          <div class="group">
+            <label class="check"><input type="checkbox" id="f-adult"> 隱藏限制級（書名標有限／禁）</label>
+            <label class="check"><input type="checkbox" id="f-mine"> 只看我的選書 ★</label>
+          </div>
+          <button class="reset" id="reset" type="button">清除全部條件</button>
+        </div>
+      </details>
+    </aside>
+
+    <section class="results" aria-live="polite">
+      <div class="bar">
+        <div class="count"><strong id="count">—</strong> 本符合</div>
+        <div class="bar-r">
+          <label for="sort" class="label">排序</label>
+          <select id="sort">
+            <option value="new">出版日 新→舊</option>
+            <option value="rec" id="sort-rec" hidden>推薦人數 多→少</option>
+            <option value="old">出版日 舊→新</option>
+            <option value="code">書系・書號</option>
+            <option value="disc">Pubu 折扣 低→高</option>
+            <option value="price">讀墨特價 低→高</option>
+          </select>
+        </div>
+      </div>
+      <div class="active" id="active"></div>
+      <div class="mine" id="mine-tools" hidden>
+        <button class="btn primary" id="copy-mine" type="button">複製我的選書清單</button>
+        <button class="btn" id="clear-mine" type="button">清空我的選書</button>
+        <span id="copy-msg" class="sub"></span>
+      </div>
+      <textarea class="copybox" id="copybox" hidden readonly aria-label="我的選書清單文字"></textarea>
+      <div class="list" id="list"><div class="loading">書單載入中…</div></div>
+      <button class="more" id="more" type="button" hidden>再顯示 60 本</button>
+    </section>
+  </div>
+
+  <footer>
+    <p>本頁面由批踢踢 Romances 板主 mugicha 整理，僅供板友確認購書清單參考，與禾馬文化、Pubu、讀墨無關。</p>
+    <p>「套書」包含官網的優惠套書、珍愛套書，以及書名標有套書、套組或「共 N 本」的組合；上下冊不分售的書不算套書。</p>
+    <p>「官網未列」是只在 Pubu 或讀墨上架、禾馬官網目錄找不到的書，多半是平台自組套書或電子版重出。書名比對以去除版本標記後的書名加作者為準，少數書可能對錯或漏對，歡迎回報。</p>
+    <p>想推薦書給大家？在想推薦的書上按 ★，用「複製我的選書清單」把文字貼給板主 mugicha，整理後會以「你的 ID推薦」標籤出現在這裡<span id="rec-updated"></span>。</p>
+    <details class="changelog" id="changelog">
+      <summary>版本記錄（目前 V1.1.5）</summary>
+      <ol>
+        <li><span class="ver">V1.1.5</span><span class="date">2026/12/02</span><span>「板友推薦」改名為「讀者推薦」</span></li>
+        <li><span class="ver">V1.1.4</span><span class="date">2026/12/02</span><span>新增 CCfss 板友推薦</span></li>
+        <li><span class="ver">V1.1.3</span><span class="date">2026/12/01</span><span>新增「不能只有我看到」類別：雷人經典，購買慎選（不列入板友推薦與推薦人數）</span></li>
+        <li><span class="ver">V1.1.2</span><span class="date">2026/12/01</span><span>不同板友的推薦標籤改用不同顏色</span></li>
+        <li><span class="ver">V1.1.1</span><span class="date">2026/12/01</span><span>新增 meatbouz、homefisher 板友推薦；「麥茶推薦」改名為「mugicha推薦」</span></li>
+        <li><span class="ver">V1.1.0</span><span class="date">2026/12/01</span><span>更新板友推薦功能：新增「板友推薦」篩選、推薦標籤與「推薦人數」排序</span></li>
+        <li><span class="ver">V1.0.2</span><span class="date">2026/12/01</span><span>合併同名書籍：比對書名相似度，合併平台間寫法不同的同一本書，並拆開同名但不同作者的書</span></li>
+        <li><span class="ver">V1.0.1</span><span class="date">2026/12/01</span><span>新增只有部分平台選項：「只有 Pubu」「只有讀墨」篩選</span></li>
+        <li><span class="ver">V1.0.0</span><span class="date">2026/12/01</span><span>上線</span></li>
+      </ol>
+    </details>
+    <p>★ 我的選書只存在你自己的瀏覽器裡，別人看不到；換裝置或清除瀏覽資料就會消失，記得用「複製清單」備份。</p>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const PICKS = ["黑潔明推薦", "凌玉／典心推薦", "蔡小雀推薦", "決明推薦"];
+  const PAGE = 60;
+  const ADULT = /[《<＜〈(（\[【〔]\s*(?:18)?[限禁]\s*[》>＞〉)）\]】〕]/;
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+  let BOOKS = [];
+  let SERIES_ORDER = [];
+  let shown = PAGE;
+  let RECS = [];  // 板友推薦人 [{name, count}]
+  let LISTS = [];  // 「不能只有我看到」精選書單 [{name, count}],不算推薦
+  const state = { q: "", author: "", plat: "all", disc: new Set(), tags: new Set(), recs: new Set(), lists: new Set(), series: new Set(), set: "all", y1: "", y2: "", adult: false, mine: false, sort: "new" };
+  const SET_SERIES = new Set(["優惠套書", "珍愛套書"]);
+  const SET_RE = /套書|套組|全套|系列套|共\s*\d+\s*本|\d+\s*[-~～]\s*\d+\s*(?:套|／)/;
+  const seriesOf = (b) => b.x || "官網未列";
+
+  // 我的選書(只存在本機)
+  const MINE_KEY = "homer-picks-v1";
+  let mine = new Set();
+  try { mine = new Set(JSON.parse(localStorage.getItem(MINE_KEY) || "[]")); } catch (e) {}
+  const saveMine = () => { try { localStorage.setItem(MINE_KEY, JSON.stringify([...mine])); } catch (e) {} $("st-mine").textContent = mine.size; };
+
+  const keyOf = (b) => b.k_;
+  const year = (b) => (b.d ? b.d.slice(0, 4) : "");
+  const pubuUrl = (p) => `https://www.pubu.com.tw/${p[0] ? "combo" : "ebook"}/${p[1]}`;
+  const rmUrl = (r) => `https://readmoo.com/book/${r[0]}`;
+  const discLabel = (v) => (v % 10 === 0 ? `${v / 10} 折` : `${v} 折`);
+
+  function chip(container, label, n, pressed, onClick) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.setAttribute("aria-pressed", pressed ? "true" : "false");
+    b.innerHTML = `${esc(label)}${n != null ? `<span class="n">${n.toLocaleString()}</span>` : ""}`;
+    b.addEventListener("click", onClick);
+    container.appendChild(b);
+    return b;
+  }
+
+  function buildFilters() {
+    const cnt = (f) => BOOKS.reduce((a, b) => a + (f(b) ? 1 : 0), 0);
+    // 平台
+    const plats = [
+      ["all", "全部", null], ["p", "有 Pubu", (b) => b.p], ["r", "有讀墨", (b) => b.r],
+      ["ponly", "只有 Pubu", (b) => b.p && !b.r], ["ronly", "只有讀墨", (b) => b.r && !b.p],
+      ["both", "兩邊都有", (b) => b.p && b.r], ["none", "都沒上架", (b) => !b.p && !b.r],
+    ];
+    const fp = $("f-plat"); fp.innerHTML = "";
+    plats.forEach(([v, l, f]) => chip(fp, l, f ? cnt(f) : null, state.plat === v, () => { state.plat = v; refresh(true); }));
+    // 折數
+    const fd = $("f-disc"); fd.innerHTML = "";
+    const discs = [...new Set(BOOKS.filter((b) => b.p).map((b) => b.p[2]))].sort((a, b) => a - b);
+    discs.forEach((v) => chip(fd, discLabel(v), cnt((b) => b.p && b.p[2] === v), state.disc.has(v), () => { toggle(state.disc, v); refresh(true); }));
+    // 讀墨書單
+    const ft = $("f-tag"); ft.innerHTML = "";
+    const tags = [["h", "人氣暢銷推薦", (b) => b.h], ["k", "超夯系列", (b) => b.k],
+      ...PICKS.map((p, i) => [`w${i}`, p, (b) => b.w && b.w.includes(i)])];
+    tags.forEach(([v, l, f]) => chip(ft, l, cnt(f), state.tags.has(v), () => { toggle(state.tags, v); refresh(true); }));
+    // 板友推薦
+    const fl = $("f-list"); fl.innerHTML = "";
+    $("g-list").hidden = LISTS.length === 0;
+    LISTS.forEach((r, i) => chip(fl, r.name, cnt((b) => b.g && b.g.includes(i)), state.lists.has(i), () => { toggle(state.lists, i); refresh(true); }));
+    const fr = $("f-rec"); fr.innerHTML = "";
+    $("g-rec").hidden = RECS.length === 0;
+    RECS.forEach((r, i) => chip(fr, `${r.name}推薦`, cnt((b) => b.v && b.v.includes(i)), state.recs.has(i), () => { toggle(state.recs, i); refresh(true); })
+      .insertAdjacentHTML("afterbegin", `<span class="sw rc${i % 8}" aria-hidden="true"></span>`));
+    // 書系(複選)
+    const fs = $("f-series"); fs.innerHTML = "";
+    SERIES_ORDER.forEach(([s, n]) => chip(fs, s, n, state.series.has(s), () => { toggle(state.series, s); refresh(true); }));
+    // 套書
+    const fset = $("f-set"); fset.innerHTML = "";
+    [["all", "全部", null], ["only", "只看套書", (b) => b.set_], ["no", "不含套書", (b) => !b.set_]]
+      .forEach(([v, l, f]) => chip(fset, l, f ? cnt(f) : null, state.set === v, () => { state.set = v; refresh(true); }));
+    // 出版年
+    if (!$("f-y1").options.length) {
+      const years = [...new Set(BOOKS.map(year).filter(Boolean))].sort();
+      const opts = (ph) => `<option value="">${ph}</option>` + years.map((y) => `<option>${y}</option>`).join("");
+      $("f-y1").innerHTML = opts("不限"); $("f-y2").innerHTML = opts("不限");
+    }
+    $("f-y1").value = state.y1; $("f-y2").value = state.y2;
+  }
+  const toggle = (set, v) => (set.has(v) ? set.delete(v) : set.add(v));
+
+  function match(b) {
+    if (state.mine && !mine.has(keyOf(b))) return false;
+    if (state.author && b.a !== state.author) return false;
+    if (state.q && !b.s_.includes(state.q)) return false;
+    if (state.plat === "p" && !b.p) return false;
+    if (state.plat === "r" && !b.r) return false;
+    if (state.plat === "ponly" && !(b.p && !b.r)) return false;
+    if (state.plat === "ronly" && !(b.r && !b.p)) return false;
+    if (state.plat === "both" && !(b.p && b.r)) return false;
+    if (state.plat === "none" && (b.p || b.r)) return false;
+    if (state.disc.size && !(b.p && state.disc.has(b.p[2]))) return false;
+    if (state.tags.size) {
+      let ok = false;
+      for (const t of state.tags) {
+        if ((t === "h" && b.h) || (t === "k" && b.k) || (t[0] === "w" && b.w && b.w.includes(+t.slice(1)))) { ok = true; break; }
+      }
+      if (!ok) return false;
+    }
+    if (state.recs.size && !(b.v && b.v.some((i) => state.recs.has(i)))) return false;
+    if (state.lists.size && !(b.g && b.g.some((i) => state.lists.has(i)))) return false;
+    if (state.series.size && !state.series.has(seriesOf(b))) return false;
+    if (state.set === "only" && !b.set_) return false;
+    if (state.set === "no" && b.set_) return false;
+    const y = year(b);
+    if (state.y1 && (!y || y < state.y1)) return false;
+    if (state.y2 && (!y || y > state.y2)) return false;
+    if (state.adult && b.adult_) return false;
+    return true;
+  }
+
+  const SORTS = {
+    new: (a, b) => (b.d || "").localeCompare(a.d || ""),
+    rec: (a, b) => (b.v ? b.v.length : 0) - (a.v ? a.v.length : 0) || (b.d || "").localeCompare(a.d || ""),
+    old: (a, b) => (a.d || "9999").localeCompare(b.d || "9999"),
+    code: (a, b) => (a.x || "~").localeCompare(b.x || "~", "zh-Hant") || (a.c_ || "").localeCompare(b.c_ || "", undefined, { numeric: true }),
+    disc: (a, b) => (a.p ? a.p[2] : 999) - (b.p ? b.p[2] : 999) || (b.d || "").localeCompare(a.d || ""),
+    price: (a, b) => (a.r ? a.r[1] : 1e9) - (b.r ? b.r[1] : 1e9),
+  };
+
+  function row(b) {
+    const tags = [];
+    (b.g || []).forEach((i) => LISTS[i] && tags.push(`<span class="tag pick">${esc(LISTS[i].name)}</span>`));
+    (b.v || []).forEach((i) => RECS[i] && tags.push(`<span class="tag rec rc${i % 8}">${esc(RECS[i].name)}推薦</span>`));
+    if (b.h) tags.push(`<span class="tag hot">人氣暢銷推薦</span>`);
+    if (b.k) tags.push(`<span class="tag hot">超夯系列</span>`);
+    (b.w || []).forEach((i) => tags.push(`<span class="tag">${esc(PICKS[i])}</span>`));
+    if (b.set_) tags.push(`<span class="tag plain">套書</span>`);
+    if (b.s === 1) tags.push(`<span class="tag plain">官網未列</span>`);
+    const meta = [
+      b.a ? `<button class="au" type="button" data-au="${esc(b.a)}">${esc(b.a)}</button>` : "",
+      b.x ? `<span>${esc(b.x)}</span>` : "",
+      b.c ? `<span>${esc(b.c)}</span>` : "",
+      b.d ? `<span>${esc(b.d)}</span>` : "",
+    ].filter(Boolean).join("");
+    const pubu = b.p
+      ? `<a class="buy pubu" href="${pubuUrl(b.p)}" target="_blank" rel="noopener">Pubu <span><b>${discLabel(b.p[2])}</b> NT$${b.p[3]}</span></a>`
+      : `<span class="buy none">Pubu 未上架</span>`;
+    const rm = b.r
+      ? `<a class="buy rm" href="${rmUrl(b.r)}" target="_blank" rel="noopener">讀墨 <span>特價 NT$${b.r[1]}</span></a>`
+      : `<span class="buy none">讀墨未上架</span>`;
+    const on = mine.has(keyOf(b));
+    return `<div class="book">
+      <button class="star" type="button" data-k="${esc(keyOf(b))}" aria-pressed="${on}" aria-label="${on ? "移出" : "加入"}我的選書：${esc(b.t)}">${on ? "★" : "☆"}</button>
+      <div class="b-main"><div class="b-title">${esc(b.t)}</div><div class="b-meta">${meta}</div>${tags.length ? `<div class="b-tags">${tags.join("")}</div>` : ""}</div>
+      <div class="b-buy">${pubu}${rm}</div>
+    </div>`;
+  }
+
+  let filtered = [];
+  function refresh(resetPage) {
+    if (resetPage) shown = PAGE;
+    filtered = BOOKS.filter(match).sort(SORTS[state.sort]);
+    $("count").textContent = filtered.length.toLocaleString();
+    const list = $("list");
+    list.innerHTML = filtered.length
+      ? filtered.slice(0, shown).map(row).join("")
+      : `<div class="empty">沒有符合條件的書。試試放寬篩選，或按「清除全部條件」。</div>`;
+    $("more").hidden = filtered.length <= shown;
+    $("more").textContent = `再顯示 ${Math.min(PAGE, filtered.length - shown)} 本（還有 ${(filtered.length - shown).toLocaleString()} 本）`;
+    buildFilters();
+    renderActive();
+    $("mine-tools").hidden = mine.size === 0;
+    const n = activeCount();
+    $("fsum").textContent = n ? `已選 ${n} 項` : "";
+  }
+
+  function activeCount() {
+    return (state.q ? 1 : 0) + (state.author ? 1 : 0) + (state.plat !== "all" ? 1 : 0) + state.disc.size + state.tags.size + state.recs.size + state.lists.size +
+      state.series.size + (state.set !== "all" ? 1 : 0) + (state.y1 || state.y2 ? 1 : 0) + (state.adult ? 1 : 0) + (state.mine ? 1 : 0);
+  }
+
+  function renderActive() {
+    const box = $("active"); box.innerHTML = "";
+    const add = (label, clear) => {
+      const b = document.createElement("button"); b.type = "button"; b.textContent = `${label} ✕`;
+      b.setAttribute("aria-label", `移除條件：${label}`);
+      b.addEventListener("click", () => { clear(); refresh(true); }); box.appendChild(b);
+    };
+    if (state.author) add(`作者：${state.author}`, () => (state.author = ""));
+  }
+
+  // 事件
+  let t;
+  $("q").addEventListener("input", (e) => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value.trim().toLowerCase(); refresh(true); }, 150); });
+  $("f-y1").addEventListener("change", (e) => { state.y1 = e.target.value; refresh(true); });
+  $("f-y2").addEventListener("change", (e) => { state.y2 = e.target.value; refresh(true); });
+  $("f-adult").addEventListener("change", (e) => { state.adult = e.target.checked; refresh(true); });
+  $("f-mine").addEventListener("change", (e) => { state.mine = e.target.checked; refresh(true); });
+  $("sort").addEventListener("change", (e) => { state.sort = e.target.value; refresh(true); });
+  $("more").addEventListener("click", () => { shown += PAGE; refresh(false); });
+  $("reset").addEventListener("click", () => {
+    Object.assign(state, { q: "", author: "", plat: "all", set: "all", y1: "", y2: "", adult: false, mine: false });
+    state.disc.clear(); state.tags.clear(); state.recs.clear(); state.lists.clear(); state.series.clear();
+    $("q").value = ""; $("f-adult").checked = false; $("f-mine").checked = false;
+    refresh(true);
+  });
+  $("list").addEventListener("click", (e) => {
+    const au = e.target.closest("[data-au]");
+    if (au) { state.author = au.dataset.au; refresh(true); window.scrollTo({ top: 0 }); return; }
+    const st = e.target.closest(".star");
+    if (st) {
+      const k = st.dataset.k;
+      mine.has(k) ? mine.delete(k) : mine.add(k);
+      saveMine();
+      const on = mine.has(k);
+      st.setAttribute("aria-pressed", on); st.textContent = on ? "★" : "☆";
+      $("mine-tools").hidden = mine.size === 0;
+    }
+  });
+
+  function mineText() {
+    const picked = BOOKS.filter((b) => mine.has(keyOf(b)));
+    return picked.map((b) => {
+      const parts = [`${b.t}／${b.a || "—"}`];
+      if (b.p) parts.push(`Pubu ${discLabel(b.p[2])} NT$${b.p[3]} ${pubuUrl(b.p)}`);
+      if (b.r) parts.push(`讀墨 NT$${b.r[1]} ${rmUrl(b.r)}`);
+      return parts.join("\n  ");
+    }).join("\n");
+  }
+  $("copy-mine").addEventListener("click", () => {
+    const text = mineText();
+    const box = $("copybox");
+    const fallback = () => { box.hidden = false; box.value = text; box.focus(); box.select(); $("copy-msg").textContent = "請手動複製下方文字"; };
+    try {
+      navigator.clipboard.writeText(text).then(() => { $("copy-msg").textContent = `已複製 ${mine.size} 本`; box.hidden = true; }, fallback);
+    } catch (e) { fallback(); }
+  });
+  let clearArmed = false;
+  $("clear-mine").addEventListener("click", (e) => {
+    if (!clearArmed) { clearArmed = true; e.target.textContent = "再按一次確認清空"; setTimeout(() => { clearArmed = false; e.target.textContent = "清空我的選書"; }, 3000); return; }
+    clearArmed = false; e.target.textContent = "清空我的選書";
+    mine.clear(); saveMine(); refresh(false);
+  });
+
+  // 載入資料
+  const recsReq = fetch("recommenders.json").then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  fetch("books.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(async (data) => {
+    const recs = await recsReq;
+    RECS = (recs && Array.isArray(recs.list)) ? recs.list.filter((x) => x && typeof x.name === "string") : [];
+    LISTS = (recs && Array.isArray(recs.lists)) ? recs.lists.filter((x) => x && typeof x.name === "string") : [];
+    $("sort-rec").hidden = RECS.length === 0;
+    if (RECS.length && recs.updated) $("rec-updated").textContent = `（推薦名單更新於 ${recs.updated}）`;
+    BOOKS = data.map((b) => {
+      b.k_ = `${b.c || ""}|${b.t}|${b.a}`;
+      b.s_ = `${b.t} ${b.a} ${b.c || ""}`.toLowerCase();
+      b.c_ = (b.c || "").split("、")[0];
+      b.adult_ = ADULT.test(b.t);
+      b.set_ = SET_SERIES.has(b.x) || SET_RE.test(b.t);
+      return b;
+    });
+    const sc = {};
+    BOOKS.forEach((b) => { const s = seriesOf(b); sc[s] = (sc[s] || 0) + 1; });
+    SERIES_ORDER = Object.entries(sc).sort((a, b) => (a[0] === "官網未列") - (b[0] === "官網未列") || b[1] - a[1]);
+    $("st-all").textContent = BOOKS.length.toLocaleString();
+    $("st-p").textContent = BOOKS.filter((b) => b.p).length.toLocaleString();
+    $("st-r").textContent = BOOKS.filter((b) => b.r).length.toLocaleString();
+    $("st-mine").textContent = mine.size;
+    if (window.matchMedia("(max-width: 860px)").matches) $("fbox").open = false;
+    refresh(true);
+  }).catch(() => {
+    $("list").innerHTML = `<div class="empty">書單資料載入失敗，請重新整理頁面。</div>`;
+  });
+})();
+</script>
