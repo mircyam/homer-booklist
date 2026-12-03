@@ -255,7 +255,7 @@ footer p { margin: 0; max-width: 70ch; }
           </select>
         </div>
       </div>
-      <details class="ap" id="ap">
+      <details class="ap" id="ap" hidden>
         <summary>一鍵生成讀墨 AP 連結 <span class="beta">beta 測試版</span> <span id="ap-now"></span></summary>
         <div class="ap-body">
           <p class="sub">填入追蹤碼後，本頁所有「讀墨」按鈕都會改成帶你想要使用的 AP 追蹤碼（UTM）的連結。目前可用，但讀墨若調整規則可能失效，建議先少量測試，確認讀墨後台有記到再大量使用。追蹤碼只存在你自己的瀏覽器裡。</p>
@@ -345,9 +345,10 @@ footer p { margin: 0; max-width: 70ch; }
   const pubuUrl = (p) => `https://www.pubu.com.tw/${p[0] ? "combo" : "ebook"}/${p[1]}`;
   // 讀墨 AP 追蹤碼(只存在讀者自己的瀏覽器)
   const AP_KEY = "homer-ap-v1";
+  const AP_ON = false;  // 2026-12-03 下線:改用讀墨 /ap/target 入口格式前先關閉
   let apCode = "";
   try { apCode = localStorage.getItem(AP_KEY) || ""; } catch (e) {}
-  if (!/^[A-Za-z0-9]{4,16}$/.test(apCode)) apCode = "";
+  if (!AP_ON || !/^[A-Za-z0-9]{4,16}$/.test(apCode)) apCode = "";
   function parseAP(s) {
     s = (s || "").trim();
     if (!s) return { err: "請輸入追蹤碼或讀墨推廣連結。" };
