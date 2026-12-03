@@ -119,6 +119,9 @@ select.sel { width: 100%; padding: 8px 10px; border: 1px solid var(--line); bord
 .tag.hot { background: var(--accent-soft); color: var(--accent); }
 .tag.plain { background: var(--bg); color: var(--muted); }
 .tag.pick { background: var(--accent); color: var(--surface); font-weight: 500; }
+.book.owned { background: var(--gold-soft); }
+.tag.own { background: var(--gold); color: var(--surface); font-weight: 500; }
+.egg { margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--gold-soft); color: var(--gold); font-weight: 500; }
 .tag.rec { background: var(--rb, var(--gold-soft)); color: var(--rf, var(--gold)); font-weight: 500; }
 .rc0 { --rf: var(--r0f); --rb: var(--r0b); }
 .rc1 { --rf: var(--r1f); --rb: var(--r1b); }
@@ -276,6 +279,7 @@ footer p { margin: 0; max-width: 70ch; }
           </details>
         </div>
       </details>
+      <p class="egg" id="egg" hidden>恭喜你找到小彩蛋，這是 mugicha 書櫃有的書</p>
       <div class="active" id="active"></div>
       <div class="mine" id="mine-tools" hidden>
         <button class="btn primary" id="copy-mine" type="button">複製我的選書清單</button>
@@ -424,6 +428,7 @@ footer p { margin: 0; max-width: 70ch; }
     if (state.mine && !mine.has(keyOf(b))) return false;
     if (state.author && b.a !== state.author) return false;
     if (state.q && !b.s_.includes(state.q)) return false;
+    if (state.egg && !state.q && !b.z) return false;
     if (state.plat === "p" && !b.p) return false;
     if (state.plat === "r" && !b.r) return false;
     if (state.plat === "ponly" && !(b.p && !b.r)) return false;
@@ -484,7 +489,9 @@ footer p { margin: 0; max-width: 70ch; }
       ? `<a class="buy rm" href="${rmUrl(b.r)}" target="_blank" rel="noopener">讀墨 <span>特價 NT$${b.r[1]}</span></a>`
       : `<span class="buy none">讀墨未上架</span>`;
     const on = mine.has(keyOf(b));
-    return `<div class="book">
+    const own = state.egg && b.z;
+    if (own) tags.unshift(`<span class="tag own">mugicha 書櫃</span>`);
+    return `<div class="book${own ? " owned" : ""}">
       <button class="star" type="button" data-k="${esc(keyOf(b))}" aria-pressed="${on}" aria-label="${on ? "移出" : "加入"}我的選書：${esc(b.t)}">${on ? "★" : "☆"}</button>
       <div class="b-main"><div class="b-title">${esc(b.t)}</div><div class="b-meta">${meta}</div>${tags.length ? `<div class="b-tags">${tags.join("")}</div>` : ""}${b.m ? `<div class="ptt-list" hidden></div>` : ""}</div>
       <div class="b-buy">${pubu}${rm}</div>
@@ -526,7 +533,15 @@ footer p { margin: 0; max-width: 70ch; }
 
   // 事件
   let t;
-  $("q").addEventListener("input", (e) => { clearTimeout(t); t = setTimeout(() => { state.q = e.target.value.trim().toLowerCase(); refresh(true); }, 150); });
+  // 彩蛋:搜尋框含「mugicha」時,標出 mugicha 書櫃(owned/mugicha.txt)的書;只打 mugicha 就列出整個書櫃
+  function setQuery(v) {
+    const words = v.trim().split(/\s+/).filter(Boolean);
+    const rest = words.filter((x) => x.toLowerCase() !== "mugicha");
+    state.egg = rest.length !== words.length;
+    state.q = rest.join(" ").toLowerCase();
+    $("egg").hidden = !state.egg;
+  }
+  $("q").addEventListener("input", (e) => { clearTimeout(t); t = setTimeout(() => { setQuery(e.target.value); refresh(true); }, 150); });
   $("f-y1").addEventListener("change", (e) => { state.y1 = e.target.value; refresh(true); });
   $("f-y2").addEventListener("change", (e) => { state.y2 = e.target.value; refresh(true); });
   $("f-adult").addEventListener("change", (e) => { state.adult = e.target.checked; refresh(true); });
@@ -534,7 +549,7 @@ footer p { margin: 0; max-width: 70ch; }
   $("sort").addEventListener("change", (e) => { state.sort = e.target.value; refresh(true); });
   $("more").addEventListener("click", () => { shown += PAGE; refresh(false); });
   $("reset").addEventListener("click", () => {
-    Object.assign(state, { q: "", author: "", plat: "all", set: "all", y1: "", y2: "", adult: false, mine: false, ptt: false, pttRec: false });
+    Object.assign(state, { q: "", author: "", plat: "all", set: "all", y1: "", y2: "", adult: false, mine: false, ptt: false, pttRec: false, egg: false }); $("egg").hidden = true;
     state.disc.clear(); state.tags.clear(); state.recs.clear(); state.lists.clear(); state.series.clear();
     $("q").value = ""; $("f-adult").checked = false; $("f-mine").checked = false;
     refresh(true);
