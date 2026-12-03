@@ -296,8 +296,9 @@ footer p { margin: 0; max-width: 70ch; }
     <p>「板上文章」是 PTT Romances 板上的〔心得〕〔推薦〕〔反推〕文章，依標題、系列名與內文自動比對，可能有誤配，歡迎回報。</p>
     <p>想推薦書給大家？在想推薦的書上按 ★，用「複製我的選書清單」把文字貼給板主 mugicha，整理後會以「你的 ID推薦」標籤出現在這裡<span id="rec-updated"></span>。</p>
     <details class="changelog" id="changelog">
-      <summary>版本記錄（目前 V1.3.0）</summary>
+      <summary>版本記錄（目前 V1.3.1）</summary>
       <ol>
+        <li><span class="ver">V1.3.1</span><span class="date">2026/12/03</span><span>板上文章篩選分為「批踢踢上有推薦」與「批踢踢上有討論」</span></li>
         <li><span class="ver">V1.3.0</span><span class="date">2026/12/03</span><span>新增板上文章列表（心得、推薦、反推，比對標題、系列與內文）、一鍵生成讀墨 AP 連結（beta 測試版）、同一本電子書的不同版本合併為一筆</span></li>
         <li><span class="ver">V1.2.0</span><span class="date">2026/12/03</span><span>新增板上推薦文篩選與連結</span></li>
         <li><span class="ver">V1.1.5</span><span class="date">2026/12/02</span><span>「板友推薦」改名為「讀者推薦」</span></li>
@@ -328,7 +329,7 @@ footer p { margin: 0; max-width: 70ch; }
   let shown = PAGE;
   let RECS = [];  // 板友推薦人 [{name, count}]
   let LISTS = [];  // 「不能只有我看到」精選書單 [{name, count}],不算推薦
-  const state = { q: "", author: "", plat: "all", disc: new Set(), tags: new Set(), recs: new Set(), lists: new Set(), ptt: false, series: new Set(), set: "all", y1: "", y2: "", adult: false, mine: false, sort: "new" };
+  const state = { q: "", author: "", plat: "all", disc: new Set(), tags: new Set(), recs: new Set(), lists: new Set(), ptt: false, pttRec: false, series: new Set(), set: "all", y1: "", y2: "", adult: false, mine: false, sort: "new" };
   const SET_SERIES = new Set(["優惠套書", "珍愛套書"]);
   const SET_RE = /套書|套組|全套|系列套|共\s*\d+\s*本|\d+\s*[-~～]\s*\d+\s*(?:套|／)/;
   const seriesOf = (b) => b.x_;
@@ -394,7 +395,8 @@ footer p { margin: 0; max-width: 70ch; }
     const fpt = $("f-ptt"); fpt.innerHTML = "";
     const nPtt = cnt((b) => b.m);
     $("g-ptt").hidden = !BOOKS.some((b) => b.m);
-    chip(fpt, "有板上文章", nPtt, state.ptt, () => { state.ptt = !state.ptt; refresh(true); });
+    chip(fpt, "批踢踢上有推薦", cnt((b) => b.mr), state.pttRec, () => { state.pttRec = !state.pttRec; refresh(true); });
+    chip(fpt, "批踢踢上有討論", nPtt, state.ptt, () => { state.ptt = !state.ptt; refresh(true); });
     const fr = $("f-rec"); fr.innerHTML = "";
     $("g-rec").hidden = RECS.length === 0;
     RECS.forEach((r, i) => chip(fr, `${r.name}推薦`, cnt((b) => b.v && b.v.includes(i)), state.recs.has(i), () => { toggle(state.recs, i); refresh(true); })
@@ -435,6 +437,7 @@ footer p { margin: 0; max-width: 70ch; }
       if (!ok) return false;
     }
     if (state.ptt && !b.m) return false;
+    if (state.pttRec && !b.mr) return false;
     if (state.recs.size && !(b.v && b.v.some((i) => state.recs.has(i)))) return false;
     if (state.lists.size && !(b.g && b.g.some((i) => state.lists.has(i)))) return false;
     if (state.series.size && !seriesOf(b).some((s) => state.series.has(s))) return false;
@@ -505,7 +508,7 @@ footer p { margin: 0; max-width: 70ch; }
   }
 
   function activeCount() {
-    return (state.q ? 1 : 0) + (state.author ? 1 : 0) + (state.plat !== "all" ? 1 : 0) + state.disc.size + state.tags.size + state.recs.size + state.lists.size + (state.ptt ? 1 : 0) +
+    return (state.q ? 1 : 0) + (state.author ? 1 : 0) + (state.plat !== "all" ? 1 : 0) + state.disc.size + state.tags.size + state.recs.size + state.lists.size + (state.ptt ? 1 : 0) + (state.pttRec ? 1 : 0) +
       state.series.size + (state.set !== "all" ? 1 : 0) + (state.y1 || state.y2 ? 1 : 0) + (state.adult ? 1 : 0) + (state.mine ? 1 : 0);
   }
 
@@ -529,7 +532,7 @@ footer p { margin: 0; max-width: 70ch; }
   $("sort").addEventListener("change", (e) => { state.sort = e.target.value; refresh(true); });
   $("more").addEventListener("click", () => { shown += PAGE; refresh(false); });
   $("reset").addEventListener("click", () => {
-    Object.assign(state, { q: "", author: "", plat: "all", set: "all", y1: "", y2: "", adult: false, mine: false, ptt: false });
+    Object.assign(state, { q: "", author: "", plat: "all", set: "all", y1: "", y2: "", adult: false, mine: false, ptt: false, pttRec: false });
     state.disc.clear(); state.tags.clear(); state.recs.clear(); state.lists.clear(); state.series.clear();
     $("q").value = ""; $("f-adult").checked = false; $("f-mine").checked = false;
     refresh(true);
