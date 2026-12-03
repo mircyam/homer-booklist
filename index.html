@@ -107,7 +107,12 @@ select.sel { width: 100%; padding: 8px 10px; border: 1px solid var(--line); bord
 .b-main { min-width: 0; display: grid; gap: 3px; }
 .b-title { font-weight: 700; font-size: 1rem; overflow-wrap: anywhere; }
 .b-meta { color: var(--muted); font-size: .84rem; display: flex; flex-wrap: wrap; gap: 2px 10px; font-variant-numeric: tabular-nums; }
-.b-meta .ptt { color: var(--accent); text-underline-offset: 3px; }
+.b-meta .ptt { background: none; border: none; padding: 0; font: inherit; color: var(--accent); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.ptt-list { margin: 4px 0 2px; padding: 6px 10px; border-left: 3px solid var(--accent-soft); background: var(--bg); border-radius: 0 6px 6px 0; display: grid; gap: 4px; font-size: .86rem; }
+.ptt-list a { color: var(--ink); text-underline-offset: 3px; overflow-wrap: anywhere; }
+.ptt-list .pt { display: inline-block; font-size: .74rem; padding: 0 6px; margin-right: 4px; border-radius: 4px; background: var(--accent-soft); color: var(--accent); }
+.ptt-list .neg .pt { background: var(--line); color: var(--ink); }
+.ptt-list .pd { color: var(--muted); font-size: .78rem; margin-left: 6px; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .b-meta .au { background: none; border: none; padding: 0; color: var(--ink); cursor: pointer; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
 .b-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
 .tag { font-size: .74rem; padding: 1px 8px; border-radius: 4px; background: var(--rm-soft); color: var(--rm); }
@@ -140,6 +145,17 @@ a.buy:hover { filter: brightness(.95); text-decoration: underline; }
 .mine { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .btn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 6px 12px; cursor: pointer; font-size: .88rem; }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.ap { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 8px 12px; font-size: .88rem; }
+.ap > summary { cursor: pointer; font-weight: 500; }
+.ap .beta { font-size: .7rem; padding: 0 6px; border-radius: 4px; background: var(--gold-soft); color: var(--gold); vertical-align: 1px; }
+#ap-now { color: var(--rm); font-weight: 400; }
+.ap-body { display: grid; gap: 6px; margin-top: 6px; }
+.ap-body p { margin: 0; }
+.ap-form { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ap-form label { width: 100%; font-weight: 500; }
+.ap-form input { flex: 1 1 200px; min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font: inherit; }
+.ap-help ol { margin: 4px 0 0; padding-left: 1.4em; display: grid; gap: 4px; }
+.ap-help code { overflow-wrap: anywhere; font-size: .8rem; }
 .copybox { width: 100%; min-height: 120px; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: var(--bg); font-size: .85rem; }
 footer { color: var(--muted); font-size: .82rem; display: grid; gap: 4px; }
 footer p { margin: 0; max-width: 70ch; }
@@ -189,7 +205,7 @@ footer p { margin: 0; max-width: 70ch; }
             <div class="chips" id="f-list"></div>
           </div>
           <div class="group" id="g-ptt" hidden>
-            <span class="label">板上推薦文</span>
+            <span class="label">板上文章</span>
             <div class="chips" id="f-ptt"></div>
           </div>
           <div class="group" id="g-rec" hidden>
@@ -239,6 +255,27 @@ footer p { margin: 0; max-width: 70ch; }
           </select>
         </div>
       </div>
+      <details class="ap" id="ap">
+        <summary>一鍵生成讀墨 AP 連結 <span class="beta">beta 測試版</span> <span id="ap-now"></span></summary>
+        <div class="ap-body">
+          <p class="sub">填入追蹤碼後，本頁所有「讀墨」按鈕都會改成帶你 AP 追蹤碼（UTM）的連結。目前可用，但讀墨若調整規則可能失效，建議先少量測試，確認讀墨後台有記到再大量使用。追蹤碼只存在你自己的瀏覽器裡。</p>
+          <form class="ap-form" id="ap-form">
+            <label for="ap-in">我想使用的讀墨 AP 追蹤碼</label>
+            <input id="ap-in" type="text" autocomplete="off" spellcheck="false" placeholder="例：AbC123，或貼上讀墨推廣連結">
+            <button class="btn primary" type="submit">套用</button>
+            <button class="btn" id="ap-clear" type="button" hidden>清除</button>
+          </form>
+          <p class="sub" id="ap-msg" role="status"></p>
+          <details class="ap-help">
+            <summary>追蹤碼在哪裡看？</summary>
+            <ol>
+              <li>在讀墨後台產生任一本書的推廣連結。</li>
+              <li>如果拿到的是完整網址，例如 <code>https://readmoo.com/book/210081089000101?utm_source=AP&amp;utm_medium=referral&amp;utm_campaign=AbC123</code>，最後 <code>utm_campaign=</code> 後面那段（這裡是 <code>AbC123</code>）就是追蹤碼；整串直接貼進上面的框也可以。</li>
+              <li>如果拿到的是縮網址（<code>https://moo.im/a/…</code>），請先用瀏覽器打開它，等畫面跳到讀墨的書頁後，複製網址列整串，再貼進上面的框。</li>
+            </ol>
+          </details>
+        </div>
+      </details>
       <div class="active" id="active"></div>
       <div class="mine" id="mine-tools" hidden>
         <button class="btn primary" id="copy-mine" type="button">複製我的選書清單</button>
@@ -255,10 +292,13 @@ footer p { margin: 0; max-width: 70ch; }
     <p>本頁面由批踢踢 Romances 板主 mugicha 整理，僅供板友確認購書清單參考，與禾馬文化、Pubu、讀墨無關。</p>
     <p>「套書」包含官網的優惠套書、珍愛套書，以及書名標有套書、套組或「共 N 本」的組合；上下冊不分售的書不算套書。</p>
     <p>「官網未列」是只在 Pubu 或讀墨上架、禾馬官網目錄找不到的書，多半是平台自組套書或電子版重出。書名比對以去除版本標記後的書名加作者為準，少數書可能對錯或漏對，歡迎回報。</p>
+    <p>同一本電子書在官網有多個紙本版本（例如原版與再版、典藏版）的，合併成一筆，書系與書號並列。</p>
+    <p>「板上文章」是 PTT Romances 板上的〔心得〕〔推薦〕〔反推〕文章，依標題、系列名與內文自動比對，可能有誤配，歡迎回報。</p>
     <p>想推薦書給大家？在想推薦的書上按 ★，用「複製我的選書清單」把文字貼給板主 mugicha，整理後會以「你的 ID推薦」標籤出現在這裡<span id="rec-updated"></span>。</p>
     <details class="changelog" id="changelog">
-      <summary>版本記錄（目前 V1.2.0）</summary>
+      <summary>版本記錄（目前 V1.4.0）</summary>
       <ol>
+        <li><span class="ver">V1.4.0</span><span class="date">2026/12/03</span><span>新增板上文章列表（心得、推薦、反推，比對標題、系列與內文）、一鍵生成讀墨 AP 連結（beta 測試版）、同一本電子書的不同版本合併為一筆</span></li>
         <li><span class="ver">V1.2.0</span><span class="date">2026/12/03</span><span>新增板上推薦文篩選與連結</span></li>
         <li><span class="ver">V1.1.5</span><span class="date">2026/12/02</span><span>「板友推薦」改名為「讀者推薦」</span></li>
         <li><span class="ver">V1.1.4</span><span class="date">2026/12/02</span><span>新增 CCfss 板友推薦</span></li>
@@ -291,7 +331,7 @@ footer p { margin: 0; max-width: 70ch; }
   const state = { q: "", author: "", plat: "all", disc: new Set(), tags: new Set(), recs: new Set(), lists: new Set(), ptt: false, series: new Set(), set: "all", y1: "", y2: "", adult: false, mine: false, sort: "new" };
   const SET_SERIES = new Set(["優惠套書", "珍愛套書"]);
   const SET_RE = /套書|套組|全套|系列套|共\s*\d+\s*本|\d+\s*[-~～]\s*\d+\s*(?:套|／)/;
-  const seriesOf = (b) => b.x || "官網未列";
+  const seriesOf = (b) => b.x_;
 
   // 我的選書(只存在本機)
   const MINE_KEY = "homer-picks-v1";
@@ -302,7 +342,21 @@ footer p { margin: 0; max-width: 70ch; }
   const keyOf = (b) => b.k_;
   const year = (b) => (b.d ? b.d.slice(0, 4) : "");
   const pubuUrl = (p) => `https://www.pubu.com.tw/${p[0] ? "combo" : "ebook"}/${p[1]}`;
-  const rmUrl = (r) => `https://readmoo.com/book/${r[0]}`;
+  // 讀墨 AP 追蹤碼(只存在讀者自己的瀏覽器)
+  const AP_KEY = "homer-ap-v1";
+  let apCode = "";
+  try { apCode = localStorage.getItem(AP_KEY) || ""; } catch (e) {}
+  if (!/^[A-Za-z0-9]{4,16}$/.test(apCode)) apCode = "";
+  function parseAP(s) {
+    s = (s || "").trim();
+    if (!s) return { err: "請輸入追蹤碼或讀墨推廣連結。" };
+    const m = s.match(/utm_campaign=([A-Za-z0-9]{4,16})/) || s.match(/readmoo\.com\/ap\/target\/([A-Za-z0-9]{4,16})/);
+    if (m) return { code: m[1] };
+    if (/moo\.im\//i.test(s)) return { err: "這是縮網址，頁面無法直接解析。請先用瀏覽器打開它，等跳到讀墨書頁後，複製網址列整串再貼回來。" };
+    if (/^[A-Za-z0-9]{4,16}$/.test(s)) return { code: s };
+    return { err: "看不出追蹤碼。請填追蹤碼（例：AbC123），或貼上含 utm_campaign= 的讀墨網址。" };
+  }
+  const rmUrl = (r) => `https://readmoo.com/book/${r[0]}` + (apCode ? `?utm_source=AP&utm_medium=referral&utm_campaign=${apCode}` : "");
   const discLabel = (v) => (v % 10 === 0 ? `${v / 10} 折` : `${v} 折`);
 
   function chip(container, label, n, pressed, onClick) {
@@ -340,7 +394,7 @@ footer p { margin: 0; max-width: 70ch; }
     const fpt = $("f-ptt"); fpt.innerHTML = "";
     const nPtt = cnt((b) => b.m);
     $("g-ptt").hidden = !BOOKS.some((b) => b.m);
-    chip(fpt, "有推薦文", nPtt, state.ptt, () => { state.ptt = !state.ptt; refresh(true); });
+    chip(fpt, "有板上文章", nPtt, state.ptt, () => { state.ptt = !state.ptt; refresh(true); });
     const fr = $("f-rec"); fr.innerHTML = "";
     $("g-rec").hidden = RECS.length === 0;
     RECS.forEach((r, i) => chip(fr, `${r.name}推薦`, cnt((b) => b.v && b.v.includes(i)), state.recs.has(i), () => { toggle(state.recs, i); refresh(true); })
@@ -383,7 +437,7 @@ footer p { margin: 0; max-width: 70ch; }
     if (state.ptt && !b.m) return false;
     if (state.recs.size && !(b.v && b.v.some((i) => state.recs.has(i)))) return false;
     if (state.lists.size && !(b.g && b.g.some((i) => state.lists.has(i)))) return false;
-    if (state.series.size && !state.series.has(seriesOf(b))) return false;
+    if (state.series.size && !seriesOf(b).some((s) => state.series.has(s))) return false;
     if (state.set === "only" && !b.set_) return false;
     if (state.set === "no" && b.set_) return false;
     const y = year(b);
@@ -416,7 +470,7 @@ footer p { margin: 0; max-width: 70ch; }
       b.x ? `<span>${esc(b.x)}</span>` : "",
       b.c ? `<span>${esc(b.c)}</span>` : "",
       b.d ? `<span>${esc(b.d)}</span>` : "",
-      b.m ? `<span><a class="ptt" href="https://www.ptt.cc/bbs/Romances/${esc(b.m[0])}.html" target="_blank" rel="noopener">PTT推薦文↗</a>${b.m[1] > 1 ? `（共 ${b.m[1]} 篇）` : ""}</span>` : "",
+      b.m ? `<button class="ptt" type="button" data-m="${b.m.join(",")}" aria-expanded="false">📝 板上文章 ${b.m.length} 篇 ▸</button>` : "",
     ].filter(Boolean).join("");
     const pubu = b.p
       ? `<a class="buy pubu" href="${pubuUrl(b.p)}" target="_blank" rel="noopener">Pubu <span><b>${discLabel(b.p[2])}</b> NT$${b.p[3]}</span></a>`
@@ -427,7 +481,7 @@ footer p { margin: 0; max-width: 70ch; }
     const on = mine.has(keyOf(b));
     return `<div class="book">
       <button class="star" type="button" data-k="${esc(keyOf(b))}" aria-pressed="${on}" aria-label="${on ? "移出" : "加入"}我的選書：${esc(b.t)}">${on ? "★" : "☆"}</button>
-      <div class="b-main"><div class="b-title">${esc(b.t)}</div><div class="b-meta">${meta}</div>${tags.length ? `<div class="b-tags">${tags.join("")}</div>` : ""}</div>
+      <div class="b-main"><div class="b-title">${esc(b.t)}</div><div class="b-meta">${meta}</div>${tags.length ? `<div class="b-tags">${tags.join("")}</div>` : ""}${b.m ? `<div class="ptt-list" hidden></div>` : ""}</div>
       <div class="b-buy">${pubu}${rm}</div>
     </div>`;
   }
@@ -480,9 +534,59 @@ footer p { margin: 0; max-width: 70ch; }
     $("q").value = ""; $("f-adult").checked = false; $("f-mine").checked = false;
     refresh(true);
   });
+  function showAP(msg) {
+    $("ap-now").textContent = apCode ? `（目前使用：${apCode}）` : "";
+    $("ap-clear").hidden = !apCode;
+    $("ap-msg").textContent = msg || "";
+  }
+  $("ap-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const r = parseAP($("ap-in").value);
+    if (r.err) { showAP(r.err); return; }
+    apCode = r.code;
+    try { localStorage.setItem(AP_KEY, apCode); } catch (err) {}
+    $("ap-in").value = "";
+    showAP(`已套用追蹤碼 ${apCode}，本頁讀墨按鈕都會帶這個追蹤碼。`);
+    refresh(false);
+  });
+  $("ap-clear").addEventListener("click", () => {
+    apCode = "";
+    try { localStorage.removeItem(AP_KEY); } catch (err) {}
+    showAP("已清除，讀墨按鈕恢復一般連結。");
+    refresh(false);
+  });
+  showAP();
+
+  // 板上文章列表:第一次展開才載入 posts.json;一次只開一本
+  let postsReq = null;
+  function loadPosts() {
+    if (!postsReq) postsReq = fetch("posts.json").then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .catch((err) => { postsReq = null; throw err; });
+    return postsReq;
+  }
+  function setOpen(btn, open) {
+    const box = btn.closest(".b-main").querySelector(".ptt-list");
+    btn.setAttribute("aria-expanded", open);
+    btn.textContent = btn.textContent.replace(/[▸▾]$/, open ? "▾" : "▸");
+    box.hidden = !open;
+    return box;
+  }
+  function togglePosts(btn) {
+    const open = btn.getAttribute("aria-expanded") !== "true";
+    document.querySelectorAll('#list .ptt[aria-expanded="true"]').forEach((o) => { if (o !== btn) setOpen(o, false); });
+    const box = setOpen(btn, open);
+    if (!open) return;
+    box.innerHTML = `<span class="pd">載入中…</span>`;
+    loadPosts().then((posts) => {
+      box.innerHTML = btn.dataset.m.split(",").map((i) => posts[+i]).filter(Boolean).map(([aid, ty, title, , d]) =>
+        `<div class="${ty === "反推" ? "neg" : ""}"><a href="https://www.ptt.cc/bbs/Romances/${esc(aid)}.html" target="_blank" rel="noopener"><span class="pt">${esc(ty)}</span>${esc(title.replace(/^\s*(Re:\s*)?[\[［][^\]］]*[\]］]\s*/, ""))} ↗</a><span class="pd">${esc(d)}</span></div>`).join("");
+    }).catch(() => { box.innerHTML = `<span class="pd">載入失敗，請重新整理頁面</span>`; });
+  }
   $("list").addEventListener("click", (e) => {
     const au = e.target.closest("[data-au]");
     if (au) { state.author = au.dataset.au; refresh(true); window.scrollTo({ top: 0 }); return; }
+    const pt = e.target.closest(".ptt");
+    if (pt) { togglePosts(pt); return; }
     const st = e.target.closest(".star");
     if (st) {
       const k = st.dataset.k;
@@ -499,7 +603,7 @@ footer p { margin: 0; max-width: 70ch; }
     return picked.map((b) => {
       const parts = [`${b.t}／${b.a || "—"}`];
       if (b.p) parts.push(`Pubu ${discLabel(b.p[2])} NT$${b.p[3]} ${pubuUrl(b.p)}`);
-      if (b.r) parts.push(`讀墨 NT$${b.r[1]} ${rmUrl(b.r)}`);
+      if (b.r) parts.push(`讀墨 NT$${b.r[1]} https://readmoo.com/book/${b.r[0]}`);
       return parts.join("\n  ");
     }).join("\n");
   }
@@ -528,14 +632,21 @@ footer p { margin: 0; max-width: 70ch; }
     if (RECS.length && recs.updated) $("rec-updated").textContent = `（推薦名單更新於 ${recs.updated}）`;
     BOOKS = data.map((b) => {
       b.k_ = `${b.c || ""}|${b.t}|${b.a}`;
-      b.s_ = `${b.t} ${b.a} ${b.c || ""}`.toLowerCase();
+      b.s_ = `${b.t} ${b.a} ${b.c || ""} ${(b.o || []).join(" ")}`.toLowerCase();
       b.c_ = (b.c || "").split("、")[0];
+      b.x_ = b.x ? b.x.split("、") : ["官網未列"];
       b.adult_ = ADULT.test(b.t);
-      b.set_ = SET_SERIES.has(b.x) || SET_RE.test(b.t);
+      b.set_ = b.x_.some((x) => SET_SERIES.has(x)) || SET_RE.test(b.t);
       return b;
     });
+    // 合併版本前按的★(舊的 書號|書名|作者)轉到合併後的書
+    const moved = {};
+    BOOKS.forEach((b) => (b.o || []).forEach((k) => { moved[k] = b.k_; }));
+    let migrated = false;
+    [...mine].forEach((k) => { if (moved[k] && moved[k] !== k) { mine.delete(k); mine.add(moved[k]); migrated = true; } });
+    if (migrated) saveMine();
     const sc = {};
-    BOOKS.forEach((b) => { const s = seriesOf(b); sc[s] = (sc[s] || 0) + 1; });
+    BOOKS.forEach((b) => seriesOf(b).forEach((s) => { sc[s] = (sc[s] || 0) + 1; }));
     SERIES_ORDER = Object.entries(sc).sort((a, b) => (a[0] === "官網未列") - (b[0] === "官網未列") || b[1] - a[1]);
     $("st-all").textContent = BOOKS.length.toLocaleString();
     $("st-p").textContent = BOOKS.filter((b) => b.p).length.toLocaleString();
