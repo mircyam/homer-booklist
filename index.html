@@ -119,7 +119,6 @@ select.sel { width: 100%; padding: 8px 10px; border: 1px solid var(--line); bord
 .tag { font-size: .74rem; padding: 1px 8px; border-radius: 4px; background: var(--rm-soft); color: var(--rm); }
 .tag.hot { background: var(--accent-soft); color: var(--accent); }
 .tag.plain { background: var(--bg); color: var(--muted); }
-.tag.new { background: var(--rm); color: var(--surface); font-weight: 700; }
 .tag.pick { background: var(--accent); color: var(--surface); font-weight: 500; }
 .book.owned { background: var(--gold-soft); }
 .tag.own { background: var(--gold); color: var(--surface); font-weight: 500; }
@@ -140,6 +139,8 @@ select.sel { width: 100%; padding: 8px 10px; border: 1px solid var(--line); bord
 .buy.rm { background: var(--rm-soft); color: var(--rm); }
 .buy.none { background: var(--bg); color: var(--muted); }
 .buy b { font-weight: 700; }
+.buy > span { text-align: right; }
+.buy .nw { display: block; font-size: .72rem; font-weight: 700; line-height: 1.3; }
 a.buy:hover { filter: brightness(.95); text-decoration: underline; }
 @media (max-width: 560px) {
   .book { grid-template-columns: 30px minmax(0, 1fr); }
@@ -177,7 +178,7 @@ footer p { margin: 0; max-width: 70ch; }
   <header>
     <h1>禾馬選書總表</h1>
     <p class="credit">本頁面由批踢踢 Romances 板主 mugicha 整理，僅供板友確認購書清單參考</p>
-    <p class="sub">非官方書單，比對禾馬官網目錄、Pubu 禾馬e書城與讀墨禾馬文化出版社頁。資料擷取於 <b>2026/12/01</b>，讀墨仍陸續上架禾馬的書，每天重新擷取一次，新上架的書標有 <b>✦ 月/日 上架</b><span id="rm-updated"></span>；讀墨與 Pubu 活動至 <b>12/31</b>；價格與折數以各平台單書頁為準。</p>
+    <p class="sub">非官方書單，比對禾馬官網目錄、Pubu 禾馬e書城與讀墨禾馬文化出版社頁。資料擷取於 <b>2026/12/01</b>，讀墨仍陸續上架禾馬的書，讀墨與 Pubu 每天重新擷取一次，新上架的書在購買按鈕上標有 <b>✦ 12月新上架</b><span id="rm-updated"></span>；讀墨與 Pubu 活動至 <b>12/31</b>；價格與折數以各平台單書頁為準。</p>
     <p class="sub">板上討論請看 <a href="https://www.ptt.cc/bbs/Romances/M.1796098887.A.286.html" target="_blank" rel="noopener" style="overflow-wrap:anywhere">https://www.ptt.cc/bbs/Romances/M.1796098887.A.286.html</a>，板主推薦有避開知名作者，請依照個人喜好跟需求斟酌參考。</p>
     <p class="sub">如有意願分享您的書單，請和 mugicha 聯絡（非批踢踢用戶聯繫請找噗浪 <a href="https://www.plurk.com/heterogeneous" target="_blank" rel="noopener">@heterogeneous</a>，或寄信至 <a href="mailto:mugi.ptt@gmail.com">mugi.ptt@gmail.com</a>）。</p>
     <div class="stats" id="stats">
@@ -202,7 +203,7 @@ footer p { margin: 0; max-width: 70ch; }
             <div class="chips" id="f-plat"></div>
           </div>
           <div class="group" id="g-new" hidden>
-            <span class="label">讀墨新上架</span>
+            <span class="label">新上架</span>
             <div class="chips" id="f-new"></div>
           </div>
           <div class="group">
@@ -308,7 +309,7 @@ footer p { margin: 0; max-width: 70ch; }
     <details class="changelog" id="changelog">
       <summary>版本記錄（目前 V1.5.0）</summary>
       <ol>
-        <li><span class="ver">V1.5.0</span><span class="date">2026/12/10</span><span>讀墨每天重新擷取，新上架的書標上「✦ 月/日 上架」，並新增「讀墨新上架」篩選</span></li>
+        <li><span class="ver">V1.5.0</span><span class="date">2026/12/10</span><span>讀墨與 Pubu 每天重新擷取，新上架的書在購買按鈕上標「✦ 12月新上架」，並新增「新上架」篩選</span></li>
         <li><span class="ver">V1.4.1</span><span class="date">2026/12/07</span><span>「批踢踢上有討論」也比對兩個字的書名（如花夭、女禍），但要在同篇出現兩次以上、緊鄰作者名，或加了書名號</span></li>
         <li><span class="ver">V1.4.0</span><span class="date">2026/12/07</span><span>「批踢踢上有討論」改為各分類與 Re: 回文都納入，內文只是順帶提到書名的不算；補上 2003–2018 年的舊文章</span></li>
         <li><span class="ver">V1.3.2</span><span class="date">2026/12/03</span><span>AP 測試功能先下線</span></li>
@@ -397,11 +398,14 @@ footer p { margin: 0; max-width: 70ch; }
     // 讀墨新上架:「全部新上架」+ 每個上架日一顆
     const fn = $("f-new"); fn.innerHTML = "";
     const md = (s) => s.split("/").map(Number);
-    const days = [...new Set(BOOKS.filter((b) => b.n).map((b) => b.n))].sort((a, b) => { const [x, y] = md(a), [u, v] = md(b); return u - x || v - y; });
+    const days = [...new Set(BOOKS.flatMap((b) => [b.n, b.np]).filter(Boolean))].sort((a, b) => { const [x, y] = md(a), [u, v] = md(b); return u - x || v - y; });
     $("g-new").hidden = days.length === 0;
     if (days.length) {
-      chip(fn, "✦ 全部新上架", cnt((b) => b.n), state.nNew.has("*"), () => { toggle(state.nNew, "*"); refresh(true); });
-      if (days.length > 1) days.forEach((d) => chip(fn, `✦ ${d} 上架`, cnt((b) => b.n === d), state.nNew.has(d), () => { toggle(state.nNew, d); refresh(true); }));
+      [["r", "✦ 讀墨新上架", (b) => b.n], ["p", "✦ Pubu 新上架", (b) => b.np]].forEach(([v, l, f]) => {
+        const k = cnt(f);
+        if (k) chip(fn, l, k, state.nNew.has(v), () => { toggle(state.nNew, v); refresh(true); });
+      });
+      if (days.length > 1) days.forEach((d) => chip(fn, `✦ ${d} 上架`, cnt((b) => b.n === d || b.np === d), state.nNew.has(d), () => { toggle(state.nNew, d); refresh(true); }));
     }
     // 折數
     const fd = $("f-disc"); fd.innerHTML = "";
@@ -461,7 +465,7 @@ footer p { margin: 0; max-width: 70ch; }
       }
       if (!ok) return false;
     }
-    if (state.nNew.size && !(b.n && (state.nNew.has("*") || state.nNew.has(b.n)))) return false;
+    if (state.nNew.size && ![...state.nNew].some((v) => (v === "r" && b.n) || (v === "p" && b.np) || b.n === v || b.np === v)) return false;
     if (state.ptt && !b.m) return false;
     if (state.pttRec && !b.mr) return false;
     if (state.recs.size && !(b.v && b.v.some((i) => state.recs.has(i)))) return false;
@@ -485,9 +489,10 @@ footer p { margin: 0; max-width: 70ch; }
     price: (a, b) => (a.r ? a.r[1] : 1e9) - (b.r ? b.r[1] : 1e9),
   };
 
+  // 每天重抓時第一次看到的書(b.n 讀墨、b.np Pubu,值為「月/日」)
+  const newMark = (d) => (d ? `<small class="nw" title="${esc(d)} 第一次在平台上看到">✦ ${+d.split("/")[0]}月新上架</small>` : "");
   function row(b) {
     const tags = [];
-    if (b.n) tags.push(`<span class="tag new" title="讀墨 ${esc(b.n)} 新上架">✦ ${esc(b.n)} 上架</span>`);
     (b.g || []).forEach((i) => LISTS[i] && tags.push(`<span class="tag pick">${esc(LISTS[i].name)}</span>`));
     (b.v || []).forEach((i) => RECS[i] && tags.push(`<span class="tag rec rc${i % 8}">${esc(RECS[i].name)}推薦</span>`));
     if (b.h) tags.push(`<span class="tag hot">人氣暢銷推薦</span>`);
@@ -503,10 +508,10 @@ footer p { margin: 0; max-width: 70ch; }
       b.m ? `<button class="ptt" type="button" data-m="${b.m.join(",")}" aria-expanded="false">📝 板上文章 ${b.m.length} 篇 ▸</button>` : "",
     ].filter(Boolean).join("");
     const pubu = b.p
-      ? `<a class="buy pubu" href="${pubuUrl(b.p)}" target="_blank" rel="noopener">Pubu <span><b>${discLabel(b.p[2])}</b> NT$${b.p[3]}</span></a>`
+      ? `<a class="buy pubu" href="${pubuUrl(b.p)}" target="_blank" rel="noopener">Pubu <span><b>${discLabel(b.p[2])}</b> NT$${b.p[3]}${newMark(b.np)}</span></a>`
       : `<span class="buy none">Pubu 未上架</span>`;
     const rm = b.r
-      ? `<a class="buy rm" href="${rmUrl(b.r)}" target="_blank" rel="noopener">讀墨 <span>特價 NT$${b.r[1]}</span></a>`
+      ? `<a class="buy rm" href="${rmUrl(b.r)}" target="_blank" rel="noopener">讀墨 <span>特價 NT$${b.r[1]}${newMark(b.n)}</span></a>`
       : `<span class="buy none">讀墨未上架</span>`;
     const on = mine.has(keyOf(b));
     const own = state.egg && b.z;
