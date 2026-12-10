@@ -119,6 +119,7 @@ select.sel { width: 100%; padding: 8px 10px; border: 1px solid var(--line); bord
 .tag { font-size: .74rem; padding: 1px 8px; border-radius: 4px; background: var(--rm-soft); color: var(--rm); }
 .tag.hot { background: var(--accent-soft); color: var(--accent); }
 .tag.plain { background: var(--bg); color: var(--muted); }
+.tag.new { background: var(--rm); color: var(--surface); font-weight: 700; }
 .tag.pick { background: var(--accent); color: var(--surface); font-weight: 500; }
 .book.owned { background: var(--gold-soft); }
 .tag.own { background: var(--gold); color: var(--surface); font-weight: 500; }
@@ -176,7 +177,7 @@ footer p { margin: 0; max-width: 70ch; }
   <header>
     <h1>禾馬選書總表</h1>
     <p class="credit">本頁面由批踢踢 Romances 板主 mugicha 整理，僅供板友確認購書清單參考</p>
-    <p class="sub">非官方書單，比對禾馬官網目錄、Pubu 禾馬e書城與讀墨禾馬文化出版社頁。資料擷取於 <b>2026/12/01</b>，讀墨與 Pubu 活動至 <b>12/31</b>；價格與折數以各平台單書頁為準。</p>
+    <p class="sub">非官方書單，比對禾馬官網目錄、Pubu 禾馬e書城與讀墨禾馬文化出版社頁。資料擷取於 <b>2026/12/01</b>，讀墨仍陸續上架禾馬的書，每天重新擷取一次，新上架的書標有 <b>✦ 月/日 上架</b><span id="rm-updated"></span>；讀墨與 Pubu 活動至 <b>12/31</b>；價格與折數以各平台單書頁為準。</p>
     <p class="sub">板上討論請看 <a href="https://www.ptt.cc/bbs/Romances/M.1796098887.A.286.html" target="_blank" rel="noopener" style="overflow-wrap:anywhere">https://www.ptt.cc/bbs/Romances/M.1796098887.A.286.html</a>，板主推薦有避開知名作者，請依照個人喜好跟需求斟酌參考。</p>
     <p class="sub">如有意願分享您的書單，請和 mugicha 聯絡（非批踢踢用戶聯繫請找噗浪 <a href="https://www.plurk.com/heterogeneous" target="_blank" rel="noopener">@heterogeneous</a>，或寄信至 <a href="mailto:mugi.ptt@gmail.com">mugi.ptt@gmail.com</a>）。</p>
     <div class="stats" id="stats">
@@ -199,6 +200,10 @@ footer p { margin: 0; max-width: 70ch; }
           <div class="group">
             <span class="label">上架平台</span>
             <div class="chips" id="f-plat"></div>
+          </div>
+          <div class="group" id="g-new" hidden>
+            <span class="label">讀墨新上架</span>
+            <div class="chips" id="f-new"></div>
           </div>
           <div class="group">
             <span class="label">Pubu 折數</span>
@@ -301,8 +306,9 @@ footer p { margin: 0; max-width: 70ch; }
     <p>「板上文章」是 PTT Romances 板上有實際討論這本書的文章，包含〔心得〕〔推薦〕〔反推〕〔閒聊〕〔請益〕等各分類與 Re: 回文；依標題、系列名與內文比對，內文只是順帶提到書名的不算。可能有誤配，歡迎回報。</p>
     <p>想推薦書給大家？在想推薦的書上按 ★，用「複製我的選書清單」把文字貼給板主 mugicha，整理後會以「你的 ID推薦」標籤出現在這裡<span id="rec-updated"></span>。</p>
     <details class="changelog" id="changelog">
-      <summary>版本記錄（目前 V1.4.1）</summary>
+      <summary>版本記錄（目前 V1.5.0）</summary>
       <ol>
+        <li><span class="ver">V1.5.0</span><span class="date">2026/12/10</span><span>讀墨每天重新擷取，新上架的書標上「✦ 月/日 上架」，並新增「讀墨新上架」篩選</span></li>
         <li><span class="ver">V1.4.1</span><span class="date">2026/12/07</span><span>「批踢踢上有討論」也比對兩個字的書名（如花夭、女禍），但要在同篇出現兩次以上、緊鄰作者名，或加了書名號</span></li>
         <li><span class="ver">V1.4.0</span><span class="date">2026/12/07</span><span>「批踢踢上有討論」改為各分類與 Re: 回文都納入，內文只是順帶提到書名的不算；補上 2003–2018 年的舊文章</span></li>
         <li><span class="ver">V1.3.2</span><span class="date">2026/12/03</span><span>AP 測試功能先下線</span></li>
@@ -337,7 +343,7 @@ footer p { margin: 0; max-width: 70ch; }
   let shown = PAGE;
   let RECS = [];  // 板友推薦人 [{name, count}]
   let LISTS = [];  // 「不能只有我看到」精選書單 [{name, count}],不算推薦
-  const state = { q: "", author: "", plat: "all", disc: new Set(), tags: new Set(), recs: new Set(), lists: new Set(), ptt: false, pttRec: false, series: new Set(), set: "all", y1: "", y2: "", adult: false, mine: false, sort: "new" };
+  const state = { q: "", author: "", plat: "all", disc: new Set(), tags: new Set(), recs: new Set(), lists: new Set(), ptt: false, pttRec: false, nNew: new Set(), series: new Set(), set: "all", y1: "", y2: "", adult: false, mine: false, sort: "new" };
   const SET_SERIES = new Set(["優惠套書", "珍愛套書"]);
   const SET_RE = /套書|套組|全套|系列套|共\s*\d+\s*本|\d+\s*[-~～]\s*\d+\s*(?:套|／)/;
   const seriesOf = (b) => b.x_;
@@ -388,6 +394,15 @@ footer p { margin: 0; max-width: 70ch; }
     ];
     const fp = $("f-plat"); fp.innerHTML = "";
     plats.forEach(([v, l, f]) => chip(fp, l, f ? cnt(f) : null, state.plat === v, () => { state.plat = v; refresh(true); }));
+    // 讀墨新上架:「全部新上架」+ 每個上架日一顆
+    const fn = $("f-new"); fn.innerHTML = "";
+    const md = (s) => s.split("/").map(Number);
+    const days = [...new Set(BOOKS.filter((b) => b.n).map((b) => b.n))].sort((a, b) => { const [x, y] = md(a), [u, v] = md(b); return u - x || v - y; });
+    $("g-new").hidden = days.length === 0;
+    if (days.length) {
+      chip(fn, "✦ 全部新上架", cnt((b) => b.n), state.nNew.has("*"), () => { toggle(state.nNew, "*"); refresh(true); });
+      if (days.length > 1) days.forEach((d) => chip(fn, `✦ ${d} 上架`, cnt((b) => b.n === d), state.nNew.has(d), () => { toggle(state.nNew, d); refresh(true); }));
+    }
     // 折數
     const fd = $("f-disc"); fd.innerHTML = "";
     const discs = [...new Set(BOOKS.filter((b) => b.p).map((b) => b.p[2]))].sort((a, b) => a - b);
@@ -446,6 +461,7 @@ footer p { margin: 0; max-width: 70ch; }
       }
       if (!ok) return false;
     }
+    if (state.nNew.size && !(b.n && (state.nNew.has("*") || state.nNew.has(b.n)))) return false;
     if (state.ptt && !b.m) return false;
     if (state.pttRec && !b.mr) return false;
     if (state.recs.size && !(b.v && b.v.some((i) => state.recs.has(i)))) return false;
@@ -471,6 +487,7 @@ footer p { margin: 0; max-width: 70ch; }
 
   function row(b) {
     const tags = [];
+    if (b.n) tags.push(`<span class="tag new" title="讀墨 ${esc(b.n)} 新上架">✦ ${esc(b.n)} 上架</span>`);
     (b.g || []).forEach((i) => LISTS[i] && tags.push(`<span class="tag pick">${esc(LISTS[i].name)}</span>`));
     (b.v || []).forEach((i) => RECS[i] && tags.push(`<span class="tag rec rc${i % 8}">${esc(RECS[i].name)}推薦</span>`));
     if (b.h) tags.push(`<span class="tag hot">人氣暢銷推薦</span>`);
@@ -520,7 +537,7 @@ footer p { margin: 0; max-width: 70ch; }
   }
 
   function activeCount() {
-    return (state.q ? 1 : 0) + (state.author ? 1 : 0) + (state.plat !== "all" ? 1 : 0) + state.disc.size + state.tags.size + state.recs.size + state.lists.size + (state.ptt ? 1 : 0) + (state.pttRec ? 1 : 0) +
+    return (state.q ? 1 : 0) + (state.author ? 1 : 0) + (state.plat !== "all" ? 1 : 0) + state.disc.size + state.tags.size + state.recs.size + state.lists.size + state.nNew.size + (state.ptt ? 1 : 0) + (state.pttRec ? 1 : 0) +
       state.series.size + (state.set !== "all" ? 1 : 0) + (state.y1 || state.y2 ? 1 : 0) + (state.adult ? 1 : 0) + (state.mine ? 1 : 0);
   }
 
@@ -553,7 +570,7 @@ footer p { margin: 0; max-width: 70ch; }
   $("more").addEventListener("click", () => { shown += PAGE; refresh(false); });
   $("reset").addEventListener("click", () => {
     Object.assign(state, { q: "", author: "", plat: "all", set: "all", y1: "", y2: "", adult: false, mine: false, ptt: false, pttRec: false, egg: false }); $("egg").hidden = true;
-    state.disc.clear(); state.tags.clear(); state.recs.clear(); state.lists.clear(); state.series.clear();
+    state.disc.clear(); state.tags.clear(); state.recs.clear(); state.lists.clear(); state.nNew.clear(); state.series.clear();
     $("q").value = ""; $("f-adult").checked = false; $("f-mine").checked = false;
     refresh(true);
   });
@@ -652,6 +669,7 @@ footer p { margin: 0; max-width: 70ch; }
     RECS = (recs && Array.isArray(recs.list)) ? recs.list.filter((x) => x && typeof x.name === "string") : [];
     LISTS = (recs && Array.isArray(recs.lists)) ? recs.lists.filter((x) => x && typeof x.name === "string") : [];
     $("sort-rec").hidden = RECS.length === 0;
+    if (recs && recs.updated) $("rm-updated").textContent = `（最近更新 ${recs.updated}）`;
     if (RECS.length && recs.updated) $("rec-updated").textContent = `（推薦名單更新於 ${recs.updated}）`;
     BOOKS = data.map((b) => {
       b.k_ = `${b.c || ""}|${b.t}|${b.a}`;
