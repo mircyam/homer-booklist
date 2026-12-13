@@ -287,6 +287,19 @@ footer p { margin: 0; max-width: 70ch; }
           </details>
         </div>
       </details>
+      <details class="ap" id="urc" hidden>
+        <summary>Pubu 推書成金連結 <span class="beta">自用</span> <span id="urc-now"></span></summary>
+        <div class="ap-body">
+          <p class="sub">填入推薦碼後，本頁所有「Pubu」按鈕和「複製我的選書清單」裡的 Pubu 網址都會帶上 <code>?pubu_urc=推薦碼</code>。推薦碼只存在這個瀏覽器裡。</p>
+          <form class="ap-form" id="urc-form">
+            <label for="urc-in">Pubu 推薦碼</label>
+            <input id="urc-in" type="text" autocomplete="off" spellcheck="false" placeholder="例：T5SGX7J，或貼上含 pubu_urc= 的 Pubu 網址">
+            <button class="btn primary" type="submit">套用</button>
+            <button class="btn" id="urc-clear" type="button" hidden>清除</button>
+          </form>
+          <p class="sub" id="urc-msg" role="status"></p>
+        </div>
+      </details>
       <p class="egg" id="egg" hidden>恭喜你找到小彩蛋，這是 mugicha 書櫃有的書</p>
       <div class="active" id="active"></div>
       <div class="mine" id="mine-tools" hidden>
@@ -359,7 +372,21 @@ footer p { margin: 0; max-width: 70ch; }
 
   const keyOf = (b) => b.k_;
   const year = (b) => (b.d ? b.d.slice(0, 4) : "");
-  const pubuUrl = (p) => `https://www.pubu.com.tw/${p[0] ? "combo" : "ebook"}/${p[1]}`;
+  // Pubu 推書成金推薦碼(自用:網址加 #pubu 才顯示設定框;只存在自己的瀏覽器)
+  const URC_KEY = "homer-pubu-urc-v1";
+  const URC_RE = /^[A-Za-z0-9]{4,16}$/;
+  let urcCode = "", urcUnlocked = false;
+  try { urcCode = localStorage.getItem(URC_KEY) || ""; } catch (e) {}
+  if (!URC_RE.test(urcCode)) urcCode = "";
+  function parseURC(s) {
+    s = (s || "").trim();
+    if (!s) return { err: "請輸入推薦碼或 Pubu 推廣連結。" };
+    const m = s.match(/pubu_urc=([A-Za-z0-9]{4,16})/);
+    if (m) return { code: m[1] };
+    if (URC_RE.test(s)) return { code: s };
+    return { err: "看不出推薦碼。請填推薦碼（例：T5SGX7J），或貼上含 pubu_urc= 的 Pubu 網址。" };
+  }
+  const pubuUrl = (p) => `https://www.pubu.com.tw/${p[0] ? "combo" : "ebook"}/${p[1]}` + (urcCode ? `?pubu_urc=${urcCode}` : "");
   // 讀墨 AP 追蹤碼(只存在讀者自己的瀏覽器)
   const AP_KEY = "homer-ap-v1";
   const AP_ON = false;  // 2026-12-03 下線:改用讀墨 /ap/target 入口格式前先關閉
@@ -568,7 +595,10 @@ footer p { margin: 0; max-width: 70ch; }
     state.q = rest.join(" ").toLowerCase();
     $("egg").hidden = !state.egg;
   }
-  $("q").addEventListener("input", (e) => { clearTimeout(t); t = setTimeout(() => { setQuery(e.target.value); refresh(true); }, 150); });
+  $("q").addEventListener("input", (e) => {
+    if (/^\s*#pubu\s*$/i.test(e.target.value)) { e.target.value = ""; urcUnlocked = true; showURC(); $("urc").open = true; return; }
+    clearTimeout(t); t = setTimeout(() => { setQuery(e.target.value); refresh(true); }, 150);
+  });
   $("f-y1").addEventListener("change", (e) => { state.y1 = e.target.value; refresh(true); });
   $("f-y2").addEventListener("change", (e) => { state.y2 = e.target.value; refresh(true); });
   $("f-adult").addEventListener("change", (e) => { state.adult = e.target.checked; refresh(true); });
@@ -603,6 +633,30 @@ footer p { margin: 0; max-width: 70ch; }
     refresh(false);
   });
   showAP();
+  function showURC(msg) {
+    $("urc").hidden = !(urcCode || urcUnlocked || /^#pubu$/i.test(location.hash));
+    $("urc-now").textContent = urcCode ? `（目前使用：${urcCode}）` : "";
+    $("urc-clear").hidden = !urcCode;
+    $("urc-msg").textContent = msg || "";
+  }
+  $("urc-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const r = parseURC($("urc-in").value);
+    if (r.err) { showURC(r.err); return; }
+    urcCode = r.code;
+    try { localStorage.setItem(URC_KEY, urcCode); } catch (err) {}
+    $("urc-in").value = "";
+    showURC(`已套用推薦碼 ${urcCode}，本頁 Pubu 按鈕都會帶這個推薦碼。`);
+    refresh(false);
+  });
+  $("urc-clear").addEventListener("click", () => {
+    urcCode = "";
+    try { localStorage.removeItem(URC_KEY); } catch (err) {}
+    showURC("已清除，Pubu 按鈕恢復一般連結。");
+    refresh(false);
+  });
+  window.addEventListener("hashchange", () => showURC());
+  showURC();
 
   // 板上文章列表:第一次展開才載入 posts.json;一次只開一本
   let postsReq = null;
