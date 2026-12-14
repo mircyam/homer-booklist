@@ -142,6 +142,7 @@ select.sel { width: 100%; padding: 8px 10px; border: 1px solid var(--line); bord
 .buy b { font-weight: 700; }
 .buy > span { text-align: right; }
 .buy .nw { display: block; font-size: .72rem; font-weight: 700; line-height: 1.3; }
+.buy .vol { font-weight: 400; white-space: normal; }
 a.buy:hover { filter: brightness(.95); text-decoration: underline; }
 @media (max-width: 560px) {
   .book { grid-template-columns: 30px minmax(0, 1fr); }
@@ -519,6 +520,8 @@ footer p { margin: 0; max-width: 70ch; }
   };
 
   // 每天重抓時第一次看到的書(b.n 讀墨、b.np Pubu,值為「月/日」)
+  // 多冊書(上、下):價格已是各冊合計,連結到第一冊
+  const volMark = (v) => (v ? `<small class="nw vol">${esc(v.endsWith("合計") ? v + "，連到第一冊" : v)}</small>` : "");
   const newMark = (d) => (d ? `<small class="nw" title="${esc(d)} 第一次在平台上看到">✦ ${+d.split("/")[0]}月新上架</small>` : "");
   function row(b) {
     const tags = [];
@@ -537,10 +540,10 @@ footer p { margin: 0; max-width: 70ch; }
       b.m ? `<button class="ptt" type="button" data-m="${b.m.join(",")}" aria-expanded="false">📝 板上文章 ${b.m.length} 篇 ▸</button>` : "",
     ].filter(Boolean).join("");
     const pubu = b.p
-      ? `<a class="buy pubu" href="${pubuUrl(b.p)}" target="_blank" rel="noopener">Pubu <span><b>${discLabel(b.p[2])}</b> NT$${b.p[3]}${newMark(b.np)}</span></a>`
+      ? `<a class="buy pubu" href="${pubuUrl(b.p)}" target="_blank" rel="noopener">Pubu <span><b>${discLabel(b.p[2])}</b> NT$${b.p[3]}${volMark(b.p[4])}${newMark(b.np)}</span></a>`
       : `<span class="buy none">Pubu 未上架</span>`;
     const rm = b.r
-      ? `<a class="buy rm" href="${rmUrl(b.r)}" target="_blank" rel="noopener">讀墨 <span>特價 NT$${b.r[1]}${newMark(b.n)}</span></a>`
+      ? `<a class="buy rm" href="${rmUrl(b.r)}" target="_blank" rel="noopener">讀墨 <span>特價 NT$${b.r[1]}${volMark(b.r[2])}${newMark(b.n)}</span></a>`
       : `<span class="buy none">讀墨未上架</span>`;
     const on = mine.has(keyOf(b));
     const own = state.egg && b.z;
@@ -703,8 +706,8 @@ footer p { margin: 0; max-width: 70ch; }
     const picked = BOOKS.filter((b) => mine.has(keyOf(b)));
     return picked.map((b) => {
       const parts = [`${b.t}／${b.a || "—"}`];
-      if (b.p) parts.push(`Pubu ${discLabel(b.p[2])} NT$${b.p[3]} ${pubuUrl(b.p)}`);
-      if (b.r) parts.push(`讀墨 NT$${b.r[1]} https://readmoo.com/book/${b.r[0]}`);
+      if (b.p) parts.push(`Pubu ${discLabel(b.p[2])} NT$${b.p[3]}${b.p[4] ? `（${b.p[4]}）` : ""} ${pubuUrl(b.p)}`);
+      if (b.r) parts.push(`讀墨 NT$${b.r[1]}${b.r[2] ? `（${b.r[2]}）` : ""} https://readmoo.com/book/${b.r[0]}`);
       return parts.join("\n  ");
     }).join("\n");
   }
