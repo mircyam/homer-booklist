@@ -20,6 +20,8 @@
   --rm-soft: #ece7f7;
   --gold: #a26a00;
   --gold-soft: #fbf0d9;
+  --hy: #2f7a3a;
+  --hy-soft: #e2f2e3;
   /* 板友推薦標籤色,依加入順序輪流 */
   --r0f: #8a5a00; --r0b: #fbf0d9; --r1f: #2f7a3a; --r1b: #e2f2e3; --r2f: #2457a8; --r2b: #e3ecfa; --r3f: #b0481a; --r3b: #fbe7dc; --r4f: #0f6f6a; --r4b: #dcf1ef; --r5f: #7a4b2a; --r5b: #f1e6dc; --r6f: #62620e; --r6b: #efefd2; --r7f: #a0307f; --r7b: #f7e3f1;
   --font-display: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
@@ -29,14 +31,14 @@
   :root:not([data-theme="light"]) {
     --bg: #11131a; --surface: #1a1d27; --ink: #e7e9f1; --muted: #9ba2b6; --line: #2b303e;
     --accent: #e7769a; --accent-soft: #3a1f2a; --pubu: #62b8d2; --pubu-soft: #15303a;
-    --rm: #ad97e3; --rm-soft: #2a2340; --gold: #e2b450; --gold-soft: #372b12; color-scheme: dark;
+    --rm: #ad97e3; --rm-soft: #2a2340; --gold: #e2b450; --gold-soft: #372b12; --hy: #7fcf8a; --hy-soft: #183020; color-scheme: dark;
     --r0f: #e2b450; --r0b: #372b12; --r1f: #7fcf8a; --r1b: #183020; --r2f: #8fb4f0; --r2b: #17263f; --r3f: #f09a6e; --r3b: #3a2016; --r4f: #6fd0c8; --r4b: #122f2d; --r5f: #d2a37f; --r5b: #33251a; --r6f: #cfcd6a; --r6b: #2e2e12; --r7f: #e88cd0; --r7b: #38182f;
   }
 }
 :root[data-theme="dark"] {
   --bg: #11131a; --surface: #1a1d27; --ink: #e7e9f1; --muted: #9ba2b6; --line: #2b303e;
   --accent: #e7769a; --accent-soft: #3a1f2a; --pubu: #62b8d2; --pubu-soft: #15303a;
-  --rm: #ad97e3; --rm-soft: #2a2340; --gold: #e2b450; --gold-soft: #372b12; color-scheme: dark;
+  --rm: #ad97e3; --rm-soft: #2a2340; --gold: #e2b450; --gold-soft: #372b12; --hy: #7fcf8a; --hy-soft: #183020; color-scheme: dark;
     --r0f: #e2b450; --r0b: #372b12; --r1f: #7fcf8a; --r1b: #183020; --r2f: #8fb4f0; --r2b: #17263f; --r3f: #f09a6e; --r3b: #3a2016; --r4f: #6fd0c8; --r4b: #122f2d; --r5f: #d2a37f; --r5b: #33251a; --r6f: #cfcd6a; --r6b: #2e2e12; --r7f: #e88cd0; --r7b: #38182f;
 }
 * { box-sizing: border-box; }
@@ -138,6 +140,7 @@ select.sel { width: 100%; padding: 8px 10px; border: 1px solid var(--line); bord
 .buy { display: flex; justify-content: space-between; gap: 10px; text-decoration: none; font-size: .84rem; padding: 4px 10px; border-radius: 6px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .buy.pubu { background: var(--pubu-soft); color: var(--pubu); }
 .buy.rm { background: var(--rm-soft); color: var(--rm); }
+.buy.hy { background: var(--hy-soft); color: var(--hy); }
 .buy.hm { background: var(--gold-soft); color: var(--gold); }
 .buy.hm.out { background: var(--bg); color: var(--muted); }
 .buy.none { background: var(--bg); color: var(--muted); }
@@ -182,7 +185,7 @@ footer p { margin: 0; max-width: 70ch; }
   <header>
     <h1>禾馬選書總表</h1>
     <p class="credit">本頁面由批踢踢 Romances 板主 mugicha 整理，僅供板友確認購書清單參考</p>
-    <p class="sub">非官方書單，比對禾馬官網目錄、Pubu 禾馬e書城與讀墨禾馬文化出版社頁。資料擷取於 <b>2026/12/01</b>，讀墨仍陸續上架禾馬的書，讀墨與 Pubu 每天重新擷取一次，新上架的書在購買按鈕上標有 <b>✦ 12月新上架</b><span id="rm-updated"></span>；讀墨與 Pubu 活動至 <b>12/31</b>；官網紙本書優惠的價格與庫存於 <b>12/16</b> 重新擷取；價格與折數以各平台單書頁為準。</p>
+    <p class="sub">非官方書單，比對禾馬官網目錄、Pubu 禾馬e書城、讀墨禾馬文化出版社頁與 HyRead「珍愛言情：禾馬全書系展」。資料擷取於 <b>2026/12/01</b>，讀墨仍陸續上架禾馬的書，讀墨與 Pubu 每天重新擷取一次，新上架的書在購買按鈕上標有 <b>✦ 12月新上架</b><span id="rm-updated"></span>；讀墨與 Pubu 活動至 <b>12/31</b>；官網紙本書優惠的價格與庫存於 <b>12/16</b> 重新擷取；價格與折數以各平台單書頁為準。</p>
     <p class="sub">板上討論請看 <a href="https://www.ptt.cc/bbs/Romances/M.1796098887.A.286.html" target="_blank" rel="noopener" style="overflow-wrap:anywhere">https://www.ptt.cc/bbs/Romances/M.1796098887.A.286.html</a>，板主推薦有避開知名作者，請依照個人喜好跟需求斟酌參考。</p>
     <p class="sub">如有意願分享您的書單，請和 mugicha 聯絡（非批踢踢用戶聯繫請找噗浪 <a href="https://www.plurk.com/heterogeneous" target="_blank" rel="noopener">@heterogeneous</a>，或寄信至 <a href="mailto:mugi.ptt@gmail.com">mugi.ptt@gmail.com</a>）。</p>
     <div class="stats" id="stats">
@@ -217,6 +220,10 @@ footer p { margin: 0; max-width: 70ch; }
           <div class="group">
             <span class="label">Pubu 折數</span>
             <div class="chips" id="f-disc"></div>
+          </div>
+          <div class="group" id="g-ydisc" hidden>
+            <span class="label">HyRead 折數</span>
+            <div class="chips" id="f-ydisc"></div>
           </div>
           <div class="group" id="g-list" hidden>
             <span class="label">不能只有我看到</span>
@@ -328,8 +335,9 @@ footer p { margin: 0; max-width: 70ch; }
     <p>「板上文章」是 PTT Romances 板上有實際討論這本書的文章，包含〔心得〕〔推薦〕〔反推〕〔閒聊〕〔請益〕等各分類與 Re: 回文；依標題、系列名與內文比對，內文只是順帶提到書名的不算。可能有誤配，歡迎回報。</p>
     <p>想推薦書給大家？在想推薦的書上按 ★，用「複製我的選書清單」把文字貼給板主 mugicha，整理後會以「你的 ID推薦」標籤出現在這裡<span id="rec-updated"></span>。</p>
     <details class="changelog" id="changelog">
-      <summary>版本記錄（目前 V1.6.0）</summary>
+      <summary>版本記錄（目前 V1.7.0）</summary>
       <ol>
+        <li><span class="ver">V1.7.0</span><span class="date">2026/12/16</span><span>新增第三個平台 HyRead（「珍愛言情：禾馬全書系展」，單本 7 折起）：HyRead 按鈕、平台篩選「有 HyRead」「只有 HyRead」「三家都有」、HyRead 折數篩選；HyRead 書單沒有作者，以書名比對，少數同名書尚未列出</span></li>
         <li><span class="ver">V1.6.0</span><span class="date">2026/12/16</span><span>新增「官網紙本」按鈕，連到禾馬官網書頁，顯示官網紙本書優惠的現價與庫存（12/16 擷取）；篩選新增「官網有庫存」；複製的選書清單附上官網連結</span></li>
         <li><span class="ver">V1.5.2</span><span class="date">2026/12/14</span><span>（上、下）多冊書的價格改為各冊合計，有合輯版或套書時改用合輯版；只有部分分冊上架時會註明「只有下冊」</span></li>
         <li><span class="ver">V1.5.1</span><span class="date">2026/12/11</span><span>補上讀墨已上架、但讀墨書單與搜尋還沒列出的禾馬書（134 本），原本誤標為讀墨沒有；讀墨標示「停售」的書不列入</span></li>
@@ -368,7 +376,7 @@ footer p { margin: 0; max-width: 70ch; }
   let shown = PAGE;
   let RECS = [];  // 板友推薦人 [{name, count}]
   let LISTS = [];  // 「不能只有我看到」精選書單 [{name, count}],不算推薦
-  const state = { q: "", author: "", plat: "all", disc: new Set(), tags: new Set(), recs: new Set(), lists: new Set(), ptt: false, pttRec: false, hmOk: false, nNew: new Set(), series: new Set(), set: "all", y1: "", y2: "", adult: false, mine: false, sort: "new" };
+  const state = { q: "", author: "", plat: "all", disc: new Set(), ydisc: new Set(), tags: new Set(), recs: new Set(), lists: new Set(), ptt: false, pttRec: false, hmOk: false, nNew: new Set(), series: new Set(), set: "all", y1: "", y2: "", adult: false, mine: false, sort: "new" };
   const SET_SERIES = new Set(["優惠套書", "珍愛套書"]);
   const SET_RE = /套書|套組|全套|系列套|共\s*\d+\s*本|\d+\s*[-~～]\s*\d+\s*(?:套|／)/;
   const seriesOf = (b) => b.x_;
@@ -414,6 +422,7 @@ footer p { margin: 0; max-width: 70ch; }
   const rmUrl = (r) => `https://readmoo.com/book/${r[0]}` + (apCode ? `?utm_source=AP&utm_medium=referral&utm_campaign=${apCode}` : "");
   // 官網紙本:e = [[官網 id, 現價, 有庫存 1/0], ...];多個版本時選有庫存中最便宜的
   const hmPick = (e) => (e && e.length ? e.slice().sort((x, y) => y[2] - x[2] || x[1] - y[1])[0] : null);
+  const hyUrl = (y) => `https://ebook.hyread.com.tw/bookDetail.jsp?id=${y[0]}`;
   const hmUrl = (h) => `http://homerpublishing.com.tw/fiction_info.php?id=${h[0]}`;
   const discLabel = (v) => (v % 10 === 0 ? `${v / 10} 折` : `${v} 折`);
 
@@ -426,14 +435,17 @@ footer p { margin: 0; max-width: 70ch; }
     return b;
   }
 
+  // 上架平台:Pubu(p)、讀墨(r)、HyRead(y);「只有」= 三家中只有這一家
+  const PLATS = [
+    ["all", "全部", null], ["p", "有 Pubu", (b) => b.p], ["r", "有讀墨", (b) => b.r], ["y", "有 HyRead", (b) => b.y],
+    ["ponly", "只有 Pubu", (b) => b.p && !b.r && !b.y], ["ronly", "只有讀墨", (b) => b.r && !b.p && !b.y], ["yonly", "只有 HyRead", (b) => b.y && !b.p && !b.r],
+    ["both", "Pubu、讀墨都有", (b) => b.p && b.r], ["all3", "三家都有", (b) => b.p && b.r && b.y], ["none", "都沒上架", (b) => !b.p && !b.r && !b.y],
+  ];
+  const PLAT_F = Object.fromEntries(PLATS.filter((x) => x[2]).map((x) => [x[0], x[2]]));
   function buildFilters() {
     const cnt = (f) => BOOKS.reduce((a, b) => a + (f(b) ? 1 : 0), 0);
     // 平台
-    const plats = [
-      ["all", "全部", null], ["p", "有 Pubu", (b) => b.p], ["r", "有讀墨", (b) => b.r],
-      ["ponly", "只有 Pubu", (b) => b.p && !b.r], ["ronly", "只有讀墨", (b) => b.r && !b.p],
-      ["both", "兩邊都有", (b) => b.p && b.r], ["none", "都沒上架", (b) => !b.p && !b.r],
-    ];
+    const plats = PLATS;
     const fp = $("f-plat"); fp.innerHTML = "";
     plats.forEach(([v, l, f]) => chip(fp, l, f ? cnt(f) : null, state.plat === v, () => { state.plat = v; refresh(true); }));
     // 官網紙本書有庫存
@@ -444,19 +456,23 @@ footer p { margin: 0; max-width: 70ch; }
     // 讀墨新上架:「全部新上架」+ 每個上架日一顆
     const fn = $("f-new"); fn.innerHTML = "";
     const md = (s) => s.split("/").map(Number);
-    const days = [...new Set(BOOKS.flatMap((b) => [b.n, b.np]).filter(Boolean))].sort((a, b) => { const [x, y] = md(a), [u, v] = md(b); return u - x || v - y; });
+    const days = [...new Set(BOOKS.flatMap((b) => [b.n, b.np, b.ny]).filter(Boolean))].sort((a, b) => { const [x, y] = md(a), [u, v] = md(b); return u - x || v - y; });
     $("g-new").hidden = days.length === 0;
     if (days.length) {
-      [["r", "✦ 讀墨新上架", (b) => b.n], ["p", "✦ Pubu 新上架", (b) => b.np]].forEach(([v, l, f]) => {
+      [["r", "✦ 讀墨新上架", (b) => b.n], ["p", "✦ Pubu 新上架", (b) => b.np], ["y", "✦ HyRead 新上架", (b) => b.ny]].forEach(([v, l, f]) => {
         const k = cnt(f);
         if (k) chip(fn, l, k, state.nNew.has(v), () => { toggle(state.nNew, v); refresh(true); });
       });
-      if (days.length > 1) days.forEach((d) => chip(fn, `✦ ${d} 上架`, cnt((b) => b.n === d || b.np === d), state.nNew.has(d), () => { toggle(state.nNew, d); refresh(true); }));
+      if (days.length > 1) days.forEach((d) => chip(fn, `✦ ${d} 上架`, cnt((b) => b.n === d || b.np === d || b.ny === d), state.nNew.has(d), () => { toggle(state.nNew, d); refresh(true); }));
     }
     // 折數
     const fd = $("f-disc"); fd.innerHTML = "";
     const discs = [...new Set(BOOKS.filter((b) => b.p).map((b) => b.p[2]))].sort((a, b) => a - b);
     discs.forEach((v) => chip(fd, discLabel(v), cnt((b) => b.p && b.p[2] === v), state.disc.has(v), () => { toggle(state.disc, v); refresh(true); }));
+    const fyd = $("f-ydisc"); fyd.innerHTML = "";
+    const ydiscs = [...new Set(BOOKS.filter((b) => b.y).map((b) => b.y[1]))].sort((a, b) => a - b);
+    $("g-ydisc").hidden = ydiscs.length === 0;
+    ydiscs.forEach((v) => chip(fyd, discLabel(v), cnt((b) => b.y && b.y[1] === v), state.ydisc.has(v), () => { toggle(state.ydisc, v); refresh(true); }));
     // 讀墨書單
     const ft = $("f-tag"); ft.innerHTML = "";
     const tags = [["h", "人氣暢銷推薦", (b) => b.h], ["k", "超夯系列", (b) => b.k],
@@ -497,13 +513,9 @@ footer p { margin: 0; max-width: 70ch; }
     if (state.author && b.a !== state.author) return false;
     if (state.q && !b.s_.includes(state.q)) return false;
     if (state.egg && !state.q && !b.z) return false;
-    if (state.plat === "p" && !b.p) return false;
-    if (state.plat === "r" && !b.r) return false;
-    if (state.plat === "ponly" && !(b.p && !b.r)) return false;
-    if (state.plat === "ronly" && !(b.r && !b.p)) return false;
-    if (state.plat === "both" && !(b.p && b.r)) return false;
-    if (state.plat === "none" && (b.p || b.r)) return false;
+    if (state.plat !== "all" && PLAT_F[state.plat] && !PLAT_F[state.plat](b)) return false;
     if (state.disc.size && !(b.p && state.disc.has(b.p[2]))) return false;
+    if (state.ydisc.size && !(b.y && state.ydisc.has(b.y[1]))) return false;
     if (state.tags.size) {
       let ok = false;
       for (const t of state.tags) {
@@ -511,7 +523,7 @@ footer p { margin: 0; max-width: 70ch; }
       }
       if (!ok) return false;
     }
-    if (state.nNew.size && ![...state.nNew].some((v) => (v === "r" && b.n) || (v === "p" && b.np) || b.n === v || b.np === v)) return false;
+    if (state.nNew.size && ![...state.nNew].some((v) => (v === "r" && b.n) || (v === "p" && b.np) || (v === "y" && b.ny) || b.n === v || b.np === v || b.ny === v)) return false;
     if (state.ptt && !b.m) return false;
     if (state.pttRec && !b.mr) return false;
     if (state.hmOk && !(b.e && b.e.some((x) => x[2]))) return false;
@@ -562,6 +574,9 @@ footer p { margin: 0; max-width: 70ch; }
     const rm = b.r
       ? `<a class="buy rm" href="${rmUrl(b.r)}" target="_blank" rel="noopener">讀墨 <span>特價 NT$${b.r[1]}${volMark(b.r[2])}${newMark(b.n)}</span></a>`
       : `<span class="buy none">讀墨未上架</span>`;
+    const hy = b.y
+      ? `<a class="buy hy" href="${hyUrl(b.y)}" target="_blank" rel="noopener">HyRead <span><b>${discLabel(b.y[1])}</b> NT$${b.y[2]}${volMark(b.y[3])}${newMark(b.ny)}</span></a>`
+      : `<span class="buy none">HyRead 未上架</span>`;
     const hm = hmPick(b.e);
     const homer = hm
       ? `<a class="buy hm${hm[2] ? "" : " out"}" href="${hmUrl(hm)}" target="_blank" rel="noopener" title="禾馬官網紙本書頁">官網紙本 <span>${hm[2] ? "" : "<b>無庫存</b> "}NT$${hm[1]}</span></a>`
@@ -572,7 +587,7 @@ footer p { margin: 0; max-width: 70ch; }
     return `<div class="book${own ? " owned" : ""}">
       <button class="star" type="button" data-k="${esc(keyOf(b))}" aria-pressed="${on}" aria-label="${on ? "移出" : "加入"}我的選書：${esc(b.t)}">${on ? "★" : "☆"}</button>
       <div class="b-main"><div class="b-title">${esc(b.t)}</div><div class="b-meta">${meta}</div>${tags.length ? `<div class="b-tags">${tags.join("")}</div>` : ""}${b.m ? `<div class="ptt-list" hidden></div>` : ""}</div>
-      <div class="b-buy">${pubu}${rm}${homer}</div>
+      <div class="b-buy">${pubu}${rm}${hy}${homer}</div>
     </div>`;
   }
 
@@ -595,7 +610,7 @@ footer p { margin: 0; max-width: 70ch; }
   }
 
   function activeCount() {
-    return (state.q ? 1 : 0) + (state.author ? 1 : 0) + (state.plat !== "all" ? 1 : 0) + state.disc.size + state.tags.size + state.recs.size + state.lists.size + state.nNew.size + (state.ptt ? 1 : 0) + (state.pttRec ? 1 : 0) + (state.hmOk ? 1 : 0) +
+    return (state.q ? 1 : 0) + (state.author ? 1 : 0) + (state.plat !== "all" ? 1 : 0) + state.disc.size + state.tags.size + state.recs.size + state.lists.size + state.nNew.size + state.ydisc.size + (state.ptt ? 1 : 0) + (state.pttRec ? 1 : 0) + (state.hmOk ? 1 : 0) +
       state.series.size + (state.set !== "all" ? 1 : 0) + (state.y1 || state.y2 ? 1 : 0) + (state.adult ? 1 : 0) + (state.mine ? 1 : 0);
   }
 
@@ -631,7 +646,7 @@ footer p { margin: 0; max-width: 70ch; }
   $("more").addEventListener("click", () => { shown += PAGE; refresh(false); });
   $("reset").addEventListener("click", () => {
     Object.assign(state, { q: "", author: "", plat: "all", set: "all", y1: "", y2: "", adult: false, mine: false, ptt: false, pttRec: false, hmOk: false, egg: false }); $("egg").hidden = true;
-    state.disc.clear(); state.tags.clear(); state.recs.clear(); state.lists.clear(); state.nNew.clear(); state.series.clear();
+    state.disc.clear(); state.ydisc.clear(); state.tags.clear(); state.recs.clear(); state.lists.clear(); state.nNew.clear(); state.series.clear();
     $("q").value = ""; $("f-adult").checked = false; $("f-mine").checked = false;
     refresh(true);
   });
@@ -729,6 +744,7 @@ footer p { margin: 0; max-width: 70ch; }
       const parts = [`${b.t}／${b.a || "—"}`];
       if (b.p) parts.push(`Pubu ${discLabel(b.p[2])} NT$${b.p[3]}${b.p[4] ? `（${b.p[4]}）` : ""} ${pubuUrl(b.p)}`);
       if (b.r) parts.push(`讀墨 NT$${b.r[1]}${b.r[2] ? `（${b.r[2]}）` : ""} https://readmoo.com/book/${b.r[0]}`);
+      if (b.y) parts.push(`HyRead ${discLabel(b.y[1])} NT$${b.y[2]}${b.y[3] ? `（${b.y[3]}）` : ""} ${hyUrl(b.y)}`);
       const hm = hmPick(b.e);
       if (hm) parts.push(`官網紙本 NT$${hm[1]}${hm[2] ? "" : "（無庫存）"} ${hmUrl(hm)}`);
       return parts.join("\n  ");
