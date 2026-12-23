@@ -420,8 +420,9 @@ footer p { margin: 0; max-width: 70ch; }
     return { err: "看不出追蹤碼。請填追蹤碼（例：AbC123），或貼上含 utm_campaign= 的讀墨網址。" };
   }
   const rmUrl = (r) => `https://readmoo.com/book/${r[0]}` + (apCode ? `?utm_source=AP&utm_medium=referral&utm_campaign=${apCode}` : "");
-  // 官網紙本:e = [[官網 id, 現價, 有庫存 1/0], ...];多個版本時選有庫存中最便宜的
-  const hmPick = (e) => (e && e.length ? e.slice().sort((x, y) => y[2] - x[2] || x[1] - y[1])[0] : null);
+  // 官網紙本:e = [[官網 id, 現價, 有庫存 1/0, 書號], ...];多個版本(舊版、再版)全部列出,有庫存的在前,再依價格
+  const hmAll = (e) => (e || []).slice().sort((x, y) => y[2] - x[2] || x[1] - y[1]);
+  const hmCode = (h, all) => (all.length > 1 && h[3] ? ` ${h[3]}` : "");
   const hyUrl = (y) => `https://ebook.hyread.com.tw/bookDetail.jsp?id=${y[0]}`;
   const hmUrl = (h) => `http://homerpublishing.com.tw/fiction_info.php?id=${h[0]}`;
   const discLabel = (v) => (v % 10 === 0 ? `${v / 10} 折` : `${v} 折`);
@@ -577,10 +578,8 @@ footer p { margin: 0; max-width: 70ch; }
     const hy = b.y
       ? `<a class="buy hy" href="${hyUrl(b.y)}" target="_blank" rel="noopener">HyRead <span><b>${discLabel(b.y[1])}</b> NT$${b.y[2]}${volMark(b.y[3])}${newMark(b.ny)}</span></a>`
       : `<span class="buy none">HyRead 未上架</span>`;
-    const hm = hmPick(b.e);
-    const homer = hm
-      ? `<a class="buy hm${hm[2] ? "" : " out"}" href="${hmUrl(hm)}" target="_blank" rel="noopener" title="禾馬官網紙本書頁">官網紙本 <span>${hm[2] ? "" : "<b>無庫存</b> "}NT$${hm[1]}</span></a>`
-      : "";
+    const homer = hmAll(b.e).map((hm, _, all) =>
+      `<a class="buy hm${hm[2] ? "" : " out"}" href="${hmUrl(hm)}" target="_blank" rel="noopener" title="禾馬官網紙本書頁">官網紙本${esc(hmCode(hm, all))} <span>${hm[2] ? "" : "<b>無庫存</b> "}NT$${hm[1]}</span></a>`).join("");
     const on = mine.has(keyOf(b));
     const own = state.egg && b.z;
     if (own) tags.unshift(`<span class="tag own">mugicha 書櫃</span>`);
@@ -745,8 +744,7 @@ footer p { margin: 0; max-width: 70ch; }
       if (b.p) parts.push(`Pubu ${discLabel(b.p[2])} NT$${b.p[3]}${b.p[4] ? `（${b.p[4]}）` : ""} ${pubuUrl(b.p)}`);
       if (b.r) parts.push(`讀墨 NT$${b.r[1]}${b.r[2] ? `（${b.r[2]}）` : ""} https://readmoo.com/book/${b.r[0]}`);
       if (b.y) parts.push(`HyRead ${discLabel(b.y[1])} NT$${b.y[2]}${b.y[3] ? `（${b.y[3]}）` : ""} ${hyUrl(b.y)}`);
-      const hm = hmPick(b.e);
-      if (hm) parts.push(`官網紙本 NT$${hm[1]}${hm[2] ? "" : "（無庫存）"} ${hmUrl(hm)}`);
+      hmAll(b.e).forEach((hm, _, all) => parts.push(`官網紙本${hmCode(hm, all)} NT$${hm[1]}${hm[2] ? "" : "（無庫存）"} ${hmUrl(hm)}`));
       return parts.join("\n  ");
     }).join("\n");
   }
