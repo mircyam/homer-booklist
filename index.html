@@ -314,7 +314,7 @@ footer p { margin: 0; max-width: 70ch; }
           <p class="sub" id="urc-msg" role="status"></p>
         </div>
       </details>
-      <p class="egg" id="egg" hidden>恭喜你找到小彩蛋，這是 mugicha 電子書櫃裏有的書</p>
+      <p class="egg" id="egg" hidden><span id="egg-msg">恭喜你找到小彩蛋，這是 mugicha 電子書櫃裏有的書</span> <button class="btn" id="egg-off" type="button">關閉底色</button></p>
       <div class="active" id="active"></div>
       <div class="mine" id="mine-tools" hidden>
         <button class="btn primary" id="copy-mine" type="button">複製我的選書清單</button>
@@ -387,6 +387,19 @@ footer p { margin: 0; max-width: 70ch; }
   let mine = new Set();
   try { mine = new Set(JSON.parse(localStorage.getItem(MINE_KEY) || "[]")); } catch (e) {}
   const saveMine = () => { try { localStorage.setItem(MINE_KEY, JSON.stringify([...mine])); } catch (e) {} $("st-mine").textContent = mine.size; };
+
+  // 彩蛋:找到後底色一直保留(只存在本機),按「關閉底色」才取消
+  const EGG_KEY = "homer-egg-v1";
+  let eggOn = false;
+  try { eggOn = localStorage.getItem(EGG_KEY) === "1"; } catch (e) {}
+  function setEgg(on) {
+    eggOn = on;
+    try { on ? localStorage.setItem(EGG_KEY, "1") : localStorage.removeItem(EGG_KEY); } catch (e) {}
+  }
+  function showEgg() {
+    $("egg").hidden = !eggOn;
+    $("egg-msg").textContent = state.egg ? "恭喜你找到小彩蛋，這是 mugicha 電子書櫃裏有的書" : "有底色的是 mugicha 電子書櫃裏有的書，可以繼續搜尋";
+  }
 
   const keyOf = (b) => b.k_;
   const year = (b) => (b.d ? b.d.slice(0, 4) : "");
@@ -582,7 +595,7 @@ footer p { margin: 0; max-width: 70ch; }
     const homer = hmAll(b.e).map((hm, _, all) =>
       `<a class="buy hm${hm[2] ? "" : " out"}" href="${hmUrl(hm)}" target="_blank" rel="noopener" title="禾馬官網紙本書頁">官網紙本${esc(hmCode(hm, all))} <span>${hm[2] ? "" : "<b>無庫存</b> "}NT$${hm[1]}</span></a>`).join("");
     const on = mine.has(keyOf(b));
-    const own = state.egg && b.z;
+    const own = eggOn && b.z;
     if (own) tags.unshift(`<span class="tag own">mugicha 書櫃</span>`);
     return `<div class="book${own ? " owned" : ""}">
       <button class="star" type="button" data-k="${esc(keyOf(b))}" aria-pressed="${on}" aria-label="${on ? "移出" : "加入"}我的選書：${esc(b.t)}">${on ? "★" : "☆"}</button>
@@ -626,14 +639,21 @@ footer p { margin: 0; max-width: 70ch; }
 
   // 事件
   let t;
-  // 彩蛋:搜尋框含「mugicha」時,標出 mugicha 書櫃(owned/mugicha.txt)的書;只打 mugicha 就列出整個書櫃
+  // 彩蛋:搜尋框打過「mugicha」後,一直標出 mugicha 書櫃(owned/mugicha.txt)的書;只打 mugicha 就列出整個書櫃
   function setQuery(v) {
     const words = v.trim().split(/\s+/).filter(Boolean);
     const rest = words.filter((x) => x.toLowerCase() !== "mugicha");
     state.egg = rest.length !== words.length;
     state.q = rest.join(" ").toLowerCase();
-    $("egg").hidden = !state.egg;
+    if (state.egg) setEgg(true);
+    showEgg();
   }
+  $("egg-off").addEventListener("click", () => {
+    clearTimeout(t);
+    $("q").value = $("q").value.split(/\s+/).filter((x) => x && x.toLowerCase() !== "mugicha").join(" ");
+    setQuery($("q").value); setEgg(false); showEgg(); refresh(true);
+  });
+  showEgg();
   $("q").addEventListener("input", (e) => {
     if (/^\s*#pubu\s*$/i.test(e.target.value)) { e.target.value = ""; urcUnlocked = true; showURC(); $("urc").open = true; return; }
     clearTimeout(t); t = setTimeout(() => { setQuery(e.target.value); refresh(true); }, 150);
@@ -645,7 +665,7 @@ footer p { margin: 0; max-width: 70ch; }
   $("sort").addEventListener("change", (e) => { state.sort = e.target.value; refresh(true); });
   $("more").addEventListener("click", () => { shown += PAGE; refresh(false); });
   $("reset").addEventListener("click", () => {
-    Object.assign(state, { q: "", author: "", plat: "all", set: "all", y1: "", y2: "", adult: false, mine: false, ptt: false, pttRec: false, hmOk: false, egg: false }); $("egg").hidden = true;
+    Object.assign(state, { q: "", author: "", plat: "all", set: "all", y1: "", y2: "", adult: false, mine: false, ptt: false, pttRec: false, hmOk: false, egg: false }); showEgg();
     state.disc.clear(); state.ydisc.clear(); state.tags.clear(); state.recs.clear(); state.lists.clear(); state.nNew.clear(); state.series.clear();
     $("q").value = ""; $("f-adult").checked = false; $("f-mine").checked = false;
     refresh(true);
