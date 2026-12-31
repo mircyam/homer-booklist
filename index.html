@@ -125,6 +125,13 @@ select.sel { width: 100%; padding: 8px 10px; border: 1px solid var(--line); bord
 .tag.pick { background: var(--accent); color: var(--surface); font-weight: 500; }
 .book.owned { background: var(--gold-soft); }
 .tag.own { background: var(--gold); color: var(--surface); font-weight: 500; }
+.book.owned.z1 { background: var(--pubu-soft); }
+.book.owned.z2 { background: var(--rm-soft); }
+.book.owned.z3 { background: linear-gradient(90deg, var(--pubu-soft), var(--rm-soft)); }
+.book.owned .tag:not(.own):not(.rec):not(.pick), .book.owned .buy { background: var(--surface); }
+.tag.own.z1 { background: var(--pubu); }
+.tag.own.z2 { background: var(--rm); }
+.tag.own.z3 { background: linear-gradient(90deg, var(--pubu), var(--rm)); }
 .egg { margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--gold-soft); color: var(--gold); font-weight: 500; }
 .tag.rec { background: var(--rb, var(--gold-soft)); color: var(--rf, var(--gold)); font-weight: 500; }
 .rc0 { --rf: var(--r0f); --rb: var(--r0b); }
@@ -314,7 +321,7 @@ footer p { margin: 0; max-width: 70ch; }
           <p class="sub" id="urc-msg" role="status"></p>
         </div>
       </details>
-      <p class="egg" id="egg" hidden><span id="egg-msg">恭喜你找到小彩蛋，這是 mugicha 電子書櫃裏有的書</span> <button class="btn" id="egg-off" type="button">關閉底色</button></p>
+      <p class="egg" id="egg" hidden><span id="egg-msg">恭喜你找到小彩蛋，這是 mugicha 電子書櫃裏有的書</span> <span class="tag own z1">Pubu 買的</span> <span class="tag own z2">讀墨買的</span> <button class="btn" id="egg-off" type="button">關閉底色</button></p>
       <div class="active" id="active"></div>
       <div class="mine" id="mine-tools" hidden>
         <button class="btn primary" id="copy-mine" type="button">複製我的選書清單</button>
@@ -596,8 +603,8 @@ footer p { margin: 0; max-width: 70ch; }
       `<a class="buy hm${hm[2] ? "" : " out"}" href="${hmUrl(hm)}" target="_blank" rel="noopener" title="禾馬官網紙本書頁">官網紙本${esc(hmCode(hm, all))} <span>${hm[2] ? "" : "<b>無庫存</b> "}NT$${hm[1]}</span></a>`).join("");
     const on = mine.has(keyOf(b));
     const own = eggOn && b.z;
-    if (own) tags.unshift(`<span class="tag own">mugicha 書櫃</span>`);
-    return `<div class="book${own ? " owned" : ""}">
+    if (own) tags.unshift(`<span class="tag own z${b.z}">mugicha 書櫃${{ 1: "・Pubu", 2: "・讀墨", 3: "・Pubu＋讀墨" }[b.z] || ""}</span>`);
+    return `<div class="book${own ? ` owned z${b.z}` : ""}">
       <button class="star" type="button" data-k="${esc(keyOf(b))}" aria-pressed="${on}" aria-label="${on ? "移出" : "加入"}我的選書：${esc(b.t)}">${on ? "★" : "☆"}</button>
       <div class="b-main"><div class="b-title">${esc(b.t)}</div><div class="b-meta">${meta}</div>${tags.length ? `<div class="b-tags">${tags.join("")}</div>` : ""}${b.m ? `<div class="ptt-list" hidden></div>` : ""}</div>
       <div class="b-buy">${pubu}${rm}${hy}${homer}</div>
